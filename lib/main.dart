@@ -3,7 +3,7 @@ import 'package:media_kit/media_kit.dart';
 
 import 'src/service/library-service.dart';
 import 'src/ui/album_grid.dart';
-import 'src/service/player-service.dart';
+import 'src/ui/album_page.dart';
 import 'src/ui/player_bar.dart';
 
 Future<void> main() async {
@@ -23,11 +23,16 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark(),
       home: Scaffold(
-        body: AlbumGrid(
-          albums: LibraryService.instance.albums,
-          onTap: (album) {
-            PlayerService.instance.playPlaylist(album);
-          },
+        // Nested navigator, so the player bar stays visible on every page
+        body: Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute(
+            builder: (context) => AlbumGrid(
+              albums: LibraryService.instance.albums,
+              onTap: (album) => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => AlbumPage(album: album)),
+              ),
+            ),
+          ),
         ),
         bottomNavigationBar: const PlayerBar(),
       ),

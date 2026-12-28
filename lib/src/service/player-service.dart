@@ -19,17 +19,16 @@ class PlayerService {
   Future<void> previous() => _player.previous();
   Future<void> seek(Duration position) => _player.seek(position);
 
-  Future<void> playPlaylist(Album album) async {
-    final Playlist p = getPlaylistFromAlbum(album);
-    _player.open(p);
-    _player.play();
+  // Plays the whole album, starting at the track in [index]
+  Future<void> playPlaylist(
+    Album album, {
+    int index = 0,
+    bool shuffle = false,
+  }) async {
+    final tracks = [...album.tracks];
+    if (shuffle) tracks.shuffle();
+    await _player.open(Playlist(tracks.map(_toMedia).toList(), index: index));
   }
 
-  Playlist getPlaylistFromAlbum(Album a) {
-    final List<Media> medias = <Media>[];
-    for (final Track t in a.tracks) {
-      medias.add(Media(t.path, extras: {'track': t}));
-    }
-    return Playlist(medias);
-  }
+  Media _toMedia(Track t) => Media(t.path, extras: {'track': t});
 }
