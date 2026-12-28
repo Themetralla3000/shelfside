@@ -4,6 +4,7 @@ import 'package:media_kit/media_kit.dart';
 import 'src/service/library-service.dart';
 import 'src/ui/album_grid.dart';
 import 'src/service/player-service.dart';
+import 'src/ui/player_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,10 +26,10 @@ class MyApp extends StatelessWidget {
         body: AlbumGrid(
           albums: LibraryService.instance.albums,
           onTap: (album) {
-            // TODO: start playback
             PlayerService.instance.playPlaylist(album);
           },
         ),
+        bottomNavigationBar: const PlayerBar(),
       ),
     );
   }
