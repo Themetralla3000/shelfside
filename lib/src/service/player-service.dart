@@ -30,5 +30,10 @@ class PlayerService {
     await _player.open(Playlist(tracks.map(_toMedia).toList(), index: index));
   }
 
+  bool get hasPlaylist => _player.state.playlist.medias.isNotEmpty;
+
+  Future<void> playTrack(Track track) => _player.open(_toMedia(track));
+  Future<void> append(Track track) => _player.add(_toMedia(track));
+
   Media _toMedia(Track t) => Media(t.path, extras: {'track': t});
 }
