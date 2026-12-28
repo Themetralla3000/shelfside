@@ -1,6 +1,9 @@
+import 'package:audio/src/service/library-service.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await LibraryService.instance.load('/var/mnt/data/musica-biblioteca');
   runApp(const MyApp());
 }
 
