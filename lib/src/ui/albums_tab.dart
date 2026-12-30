@@ -5,12 +5,10 @@ import '../service/library-service.dart';
 import '../service/player-service.dart';
 import 'album_grid.dart';
 import 'album_page.dart';
-import 'format.dart';
-import 'kit/list_row.dart';
 import 'kit/page.dart';
 import 'kit/text_input.dart';
-import 'kit/theme.dart';
 import 'navigation.dart';
+import 'track_row.dart';
 
 class AlbumsTab extends StatefulWidget {
   const AlbumsTab({super.key});
@@ -48,14 +46,10 @@ class _AlbumsTabState extends State<AlbumsTab> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 sliver: SliverList.builder(
                   itemCount: tracks.length,
-                  itemBuilder: (context, i) => ListRow(
+                  itemBuilder: (context, i) => TrackRow(
+                    track: tracks[i],
                     leading: const Icon(LucideIcons.music),
-                    title: tracks[i].title,
                     subtitle: tracks[i].artist,
-                    trailing: Text(
-                      formatDuration(tracks[i].duration),
-                      style: AppText.small,
-                    ),
                     onTap: () => PlayerService.instance.playTracks([tracks[i]]),
                   ),
                 ),

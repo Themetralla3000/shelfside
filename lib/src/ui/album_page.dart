@@ -5,13 +5,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/album.dart';
 import '../service/player-service.dart';
-import '../service/queue-service.dart';
-import 'format.dart';
-import 'playlist_dialogs.dart';
 import 'kit/button.dart';
-import 'kit/list_row.dart';
 import 'kit/page.dart';
 import 'kit/theme.dart';
+import 'track_row.dart';
 
 class AlbumPage extends StatelessWidget {
   const AlbumPage({super.key, required this.album});
@@ -66,26 +63,9 @@ class AlbumPage extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           for (final (i, track) in album.tracks.indexed)
-            ListRow(
+            TrackRow(
+              track: track,
               leading: Text('${track.number}', style: AppText.small),
-              title: track.title,
-              trailing: Row(
-                mainAxisSize: .min,
-                children: [
-                  Text(formatDuration(track.duration), style: AppText.small),
-                  const SizedBox(width: 8),
-                  AppIconButton(
-                    icon: LucideIcons.listEnd,
-                    label: 'Add to queue',
-                    onPressed: () => QueueService.instance.append(track),
-                  ),
-                  AppIconButton(
-                    icon: LucideIcons.listPlus,
-                    label: 'Add to playlist',
-                    onPressed: () => showAddToPlaylist(context, track),
-                  ),
-                ],
-              ),
               onTap: () => player.playTracks(album.tracks, index: i),
             ),
         ],
