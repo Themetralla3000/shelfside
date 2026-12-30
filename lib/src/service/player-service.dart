@@ -10,9 +10,7 @@ class PlayerService {
   Stream<bool> get playing => _player.stream.playing;
   Stream<Duration> get position => _player.stream.position;
   Stream<Duration> get duration => _player.stream.duration;
-  Stream<Track?> get currentTrack => _player.stream.playlist.map(
-    (p) => p.medias.isEmpty ? null : p.medias[p.index].extras?['track'],
-  );
+  Stream<Track?> get currentTrack => _player.stream.playlist.map(_toTrack);
 
   double get volume => _player.state.volume; // 0 to 100
   Stream<double> get volumeChanges => _player.stream.volume;
@@ -30,6 +28,8 @@ class PlayerService {
 
   bool get isPlaying => _player.state.playing;
   Duration get currentPosition => _player.state.position;
+  Duration get currentDuration => _player.state.duration;
+  Track? get current => _toTrack(_player.state.playlist);
 
   Future<void> play() => _player.play();
   Future<void> pause() => _player.pause();
@@ -60,11 +60,25 @@ class PlayerService {
     await _player.open(Playlist(medias, index: index));
   }
 
+  // Loads the queue paused at [position]
+  Future<void> restore(List<Track> tracks, int index, Duration position) async {
+    // Seeking has no effect until the file is loaded
+    final loaded = _player.stream.duration.firstWhere((d) => d > Duration.zero);
+    loaded.then((_) => seek(position)).ignore();
+    await _player.open(
+      Playlist(tracks.map(_toMedia).toList(), index: index),
+      play: false,
+    );
+  }
+
   LoopMode _toLoopMode(PlaylistMode mode) => switch (mode) {
     PlaylistMode.none => LoopMode.off,
     PlaylistMode.loop => LoopMode.all,
     PlaylistMode.single => LoopMode.one,
   };
+
+  Track? _toTrack(Playlist p) =>
+      p.medias.isEmpty ? null : p.medias[p.index].extras?['track'];
 
   Media _toMedia(Track t) => Media(t.path, extras: {'track': t});
 

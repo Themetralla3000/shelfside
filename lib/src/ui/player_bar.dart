@@ -30,8 +30,9 @@ class PlayerBar extends StatelessWidget {
           ),
           StreamBuilder(
             stream: player.playing,
+            initialData: player.isPlaying,
             builder: (context, snapshot) {
-              final playing = snapshot.data ?? false;
+              final playing = snapshot.data!;
               return AppIconButton(
                 icon: playing ? LucideIcons.pause : LucideIcons.play,
                 label: playing ? 'Pause' : 'Play',
@@ -63,6 +64,7 @@ class PlayerBar extends StatelessWidget {
           const SizedBox(width: 16),
           StreamBuilder(
             stream: player.currentTrack,
+            initialData: player.current,
             builder: (context, snapshot) {
               final track = snapshot.data;
               return Row(
@@ -157,11 +159,13 @@ class _SeekBarState extends State<_SeekBar> {
   Widget build(BuildContext context) {
     return StreamBuilder(
       stream: _player.duration,
+      initialData: _player.currentDuration,
       builder: (context, durationSnapshot) => StreamBuilder(
         stream: _player.position,
+        initialData: _player.currentPosition,
         builder: (context, positionSnapshot) {
-          final duration = durationSnapshot.data ?? Duration.zero;
-          final position = positionSnapshot.data ?? Duration.zero;
+          final duration = durationSnapshot.data!;
+          final position = positionSnapshot.data!;
           final value = _dragging ?? position.inMilliseconds.toDouble();
           return Row(
             spacing: 12,
