@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../domain/album.dart';
 
+// A sliver, so search results can be listed below it
 class AlbumGrid extends StatelessWidget {
   const AlbumGrid({super.key, required this.albums, required this.onTap});
 
@@ -12,17 +13,19 @@ class AlbumGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
+    return SliverPadding(
       padding: const EdgeInsets.all(24),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 200,
-        mainAxisExtent: 240,
-        crossAxisSpacing: 20,
-        mainAxisSpacing: 20,
+      sliver: SliverGrid.builder(
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 200,
+          mainAxisExtent: 240,
+          crossAxisSpacing: 20,
+          mainAxisSpacing: 20,
+        ),
+        itemCount: albums.length,
+        itemBuilder: (context, i) =>
+            _AlbumTile(album: albums[i], onTap: () => onTap(albums[i])),
       ),
-      itemCount: albums.length,
-      itemBuilder: (context, i) =>
-          _AlbumTile(album: albums[i], onTap: () => onTap(albums[i])),
     );
   }
 }

@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../service/library-service.dart';
-import 'album_grid.dart';
-import 'album_page.dart';
+import 'albums_tab.dart';
 import 'playlist_list.dart';
 
 class HomePage extends StatelessWidget {
@@ -22,15 +20,7 @@ class HomePage extends StatelessWidget {
           ),
           Expanded(
             child: TabBarView(
-              children: [
-                AlbumGrid(
-                  albums: LibraryService.instance.albums,
-                  onTap: (album) => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => AlbumPage(album: album)),
-                  ),
-                ),
-                const PlaylistList(),
-              ],
+              children: [const AlbumsTab(), const PlaylistList()],
             ),
           ),
         ],
