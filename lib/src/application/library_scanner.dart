@@ -37,8 +37,8 @@ class LibraryScanner {
     // The folder has the original year, the DATE tag is the edition's
     var year = yearMatch == null ? null : int.parse(yearMatch.group(2)!);
 
-    final cover = File(p.join(key, 'cover.jpg'));
-    final coverPath = cover.existsSync() ? cover.path : null;
+    final coverPath = _existing(p.join(key, 'cover.jpg'));
+    final discPath = _existing(p.join(key, 'disc.webp'));
 
     final tracks = <Track>[];
     String? tagAlbum, tagAlbumArtist;
@@ -62,6 +62,7 @@ class LibraryScanner {
           disc: tags?.discNumber ?? disc,
           duration: tags?.duration ?? Duration.zero,
           coverPath: coverPath,
+          discPath: discPath,
         ),
       );
     }
@@ -89,6 +90,8 @@ class LibraryScanner {
       return null;
     }
   }
+
+  String? _existing(String path) => File(path).existsSync() ? path : null;
 
   String? _text(String? value) =>
       value == null || value.trim().isEmpty ? null : value.trim();

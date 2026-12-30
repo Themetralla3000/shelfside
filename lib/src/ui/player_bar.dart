@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/loop_mode.dart';
 import '../service/player-service.dart';
+import 'disc.dart';
 import 'format.dart';
 import 'kit/button.dart';
 import 'kit/slider.dart';
@@ -65,11 +64,19 @@ class PlayerBar extends StatelessWidget {
           StreamBuilder(
             stream: player.currentTrack,
             builder: (context, snapshot) {
-              final cover = snapshot.data?.coverPath;
+              final track = snapshot.data;
               return Row(
                 children: [
-                  if (cover != null) ...[
-                    Image.file(File(cover), width: 56, cacheWidth: 112),
+                  if (track != null) ...[
+                    StreamBuilder(
+                      stream: player.playing,
+                      initialData: player.isPlaying,
+                      builder: (context, snapshot) => Disc(
+                        imagePath: track.discPath,
+                        size: 56,
+                        spinning: snapshot.data!,
+                      ),
+                    ),
                     const SizedBox(width: 12),
                   ],
                   SizedBox(
@@ -79,12 +86,12 @@ class PlayerBar extends StatelessWidget {
                       crossAxisAlignment: .start,
                       children: [
                         Text(
-                          snapshot.data?.title ?? '',
+                          track?.title ?? '',
                           maxLines: 1,
                           overflow: .ellipsis,
                         ),
                         Text(
-                          snapshot.data?.artist ?? '',
+                          track?.artist ?? '',
                           maxLines: 1,
                           overflow: .ellipsis,
                           style: AppText.small,
