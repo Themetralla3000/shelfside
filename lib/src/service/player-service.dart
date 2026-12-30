@@ -28,6 +28,11 @@ class PlayerService {
         LoopMode.one => PlaylistMode.single,
       });
 
+  bool get isPlaying => _player.state.playing;
+  Duration get currentPosition => _player.state.position;
+
+  Future<void> play() => _player.play();
+  Future<void> pause() => _player.pause();
   Future<void> playOrPause() => _player.playOrPause();
   Future<void> next() => _player.next();
   Future<void> previous() => _player.previous();
