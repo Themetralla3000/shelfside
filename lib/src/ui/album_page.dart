@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/album.dart';
 import '../service/player-service.dart';
 import '../service/queue-service.dart';
+import 'playlist_dialogs.dart';
 
 class AlbumPage extends StatelessWidget {
   const AlbumPage({super.key, required this.album});
@@ -66,9 +67,20 @@ class AlbumPage extends StatelessWidget {
             ListTile(
               leading: Text('${track.number}'),
               title: Text(track.title),
-              trailing: IconButton(
-                icon: const Icon(Icons.playlist_add),
-                onPressed: () => QueueService.instance.append(track),
+              trailing: Row(
+                mainAxisSize: .min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.queue_music),
+                    tooltip: 'Add to queue',
+                    onPressed: () => QueueService.instance.append(track),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.playlist_add),
+                    tooltip: 'Add to playlist',
+                    onPressed: () => showAddToPlaylist(context, track),
+                  ),
+                ],
               ),
               onTap: () => player.playTracks(album.tracks, index: i),
             ),
