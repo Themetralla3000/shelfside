@@ -9,8 +9,8 @@ import 'kit/list_row.dart';
 import 'kit/theme.dart';
 import 'playlist_dialogs.dart';
 
-// A track with its duration and the actions to queue it
-class TrackRow extends StatelessWidget {
+// A track with its duration, and on hover the actions to queue it
+class TrackRow extends StatefulWidget {
   const TrackRow({
     super.key,
     required this.track,
@@ -27,36 +27,69 @@ class TrackRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<TrackRow> createState() => _TrackRowState();
+}
+
+class _TrackRowState extends State<TrackRow> {
+  bool _hovered = false, _focused = false;
+
+  @override
   Widget build(BuildContext context) {
     final queue = QueueService.instance;
-    return ListRow(
-      leading: leading,
-      title: track.title,
-      subtitle: subtitle,
-      selected: selected,
-      trailing: Row(
-        mainAxisSize: .min,
-        children: [
-          Text(formatDuration(track.duration), style: AppText.small(context)),
-          const SizedBox(width: 8),
-          AppIconButton(
-            icon: LucideIcons.listStart,
-            label: 'Play next',
-            onPressed: () => queue.playNext(track),
+    final track = widget.track;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (v) => setState(() => _focused = v),
+        child: ListRow(
+          leading: widget.leading,
+          title: track.title,
+          subtitle: widget.subtitle,
+          selected: widget.selected,
+          trailing: Row(
+            mainAxisSize: .min,
+            children: [
+              AnimatedOpacity(
+                opacity: _hovered || _focused ? 1 : 0,
+                duration: const Duration(milliseconds: 120),
+                alwaysIncludeSemantics: true,
+                child: Row(
+                  children: [
+                    AppIconButton(
+                      icon: LucideIcons.listStart,
+                      label: 'Play next',
+                      onPressed: () => queue.playNext(track),
+                    ),
+                    AppIconButton(
+                      icon: LucideIcons.listEnd,
+                      label: 'Add to queue',
+                      onPressed: () => queue.append(track),
+                    ),
+                    AppIconButton(
+                      icon: LucideIcons.listPlus,
+                      label: 'Add to playlist',
+                      onPressed: () => showAddToPlaylist(context, track),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 40),
+                child: Text(
+                  formatDuration(track.duration),
+                  textAlign: .right,
+                  style: AppText.small(context),
+                ),
+              ),
+            ],
           ),
-          AppIconButton(
-            icon: LucideIcons.listEnd,
-            label: 'Add to queue',
-            onPressed: () => queue.append(track),
-          ),
-          AppIconButton(
-            icon: LucideIcons.listPlus,
-            label: 'Add to playlist',
-            onPressed: () => showAddToPlaylist(context, track),
-          ),
-        ],
+          onTap: widget.onTap,
+        ),
       ),
-      onTap: onTap,
     );
   }
 }

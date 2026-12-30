@@ -10,14 +10,25 @@ class Pressable extends StatefulWidget {
     this.label,
     this.padding = EdgeInsets.zero,
     this.radius = AppSizes.radius,
-    required this.child,
-  });
+    required Widget this.child,
+  }) : builder = null;
+
+  // Without the highlight, for children that show the hover in their own way
+  const Pressable.builder({
+    super.key,
+    required this.onPressed,
+    this.label,
+    required Widget Function(bool active) this.builder,
+  }) : child = null,
+       padding = EdgeInsets.zero,
+       radius = AppSizes.radius;
 
   final VoidCallback? onPressed;
   final String? label; // For screen readers, when the child has no text
   final EdgeInsets padding;
   final BorderRadius radius;
-  final Widget child;
+  final Widget? child;
+  final Widget Function(bool active)? builder;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -49,7 +60,7 @@ class _PressableState extends State<Pressable> {
           child: Container(
             padding: widget.padding,
             decoration: BoxDecoration(
-              color: enabled && _hovered
+              color: enabled && _hovered && widget.builder == null
                   ? AppColors.of(context).highlight
                   : null,
               borderRadius: widget.radius,
@@ -60,7 +71,10 @@ class _PressableState extends State<Pressable> {
                     borderRadius: widget.radius,
                   )
                 : null,
-            child: Opacity(opacity: enabled ? 1 : 0.4, child: widget.child),
+            child: Opacity(
+              opacity: enabled ? 1 : 0.4,
+              child: widget.child ?? widget.builder!(_hovered || _focused),
+            ),
           ),
         ),
       ),
