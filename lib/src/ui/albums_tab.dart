@@ -5,6 +5,7 @@ import '../domain/album_sort.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
 import 'album_grid.dart';
+import 'home_header.dart';
 import 'kit/button.dart';
 import 'kit/text_input.dart';
 import 'kit/theme.dart';
@@ -27,31 +28,31 @@ class _AlbumsTabState extends State<AlbumsTab> {
     final (albums, tracks) = library.search(_query);
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-          child: Row(
-            spacing: 8,
-            children: [
-              Expanded(
+        HomeHeader(
+          tab: 0,
+          actions: [
+            Flexible(
+              child: SizedBox(
+                width: 280,
                 child: TextInput(
                   placeholder: 'Search',
+                  color: AppColors.of(context).surface,
                   focusNode: searchFocus,
                   onChanged: (value) => setState(() => _query = value),
                 ),
               ),
-              AppButton(
-                icon: LucideIcons.arrowUpDown,
-                label: library.sort.label,
-                // Cycles through the sort orders
-                onPressed: () => setState(() {
-                  const sorts = AlbumSort.values;
-                  library.setSort(
-                    sorts[(library.sort.index + 1) % sorts.length],
-                  );
-                }),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(width: 8),
+            AppButton(
+              icon: LucideIcons.arrowUpDown,
+              label: library.sort.label,
+              // Cycles through the sort orders
+              onPressed: () => setState(() {
+                const sorts = AlbumSort.values;
+                library.setSort(sorts[(library.sort.index + 1) % sorts.length]);
+              }),
+            ),
+          ],
         ),
         Expanded(
           child: CustomScrollView(

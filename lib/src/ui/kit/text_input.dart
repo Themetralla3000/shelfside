@@ -8,6 +8,7 @@ class TextInput extends StatelessWidget {
   const TextInput({
     super.key,
     required this.placeholder,
+    this.color,
     this.focusNode,
     this.autofocus = false,
     this.onChanged,
@@ -15,6 +16,7 @@ class TextInput extends StatelessWidget {
   });
 
   final String placeholder;
+  final Color? color;
   final FocusNode? focusNode;
   final bool autofocus;
   final void Function(String value)? onChanged, onSubmitted;
@@ -30,9 +32,9 @@ class TextInput extends StatelessWidget {
       onSubmitted: onSubmitted,
       style: AppText.body,
       cursorColor: AppColors.text,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: AppColors.of(context).highlight,
+        color: color ?? AppColors.of(context).highlight,
         borderRadius: AppSizes.radius,
       ),
     );
