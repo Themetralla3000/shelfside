@@ -1,7 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../service/library-service.dart';
 import 'home_page.dart';
+import 'kit/button.dart';
 
 // The home page, or the folder prompt while there is no library
 class LibraryPage extends StatelessWidget {
@@ -16,9 +18,9 @@ class LibraryPage extends StatelessWidget {
           // The key discards the state of the previous library
           ? HomePage(key: ObjectKey(library.albums))
           : Center(
-              child: FilledButton.icon(
-                icon: const Icon(Icons.folder_open),
-                label: const Text('Choose folder'),
+              child: AppButton(
+                icon: LucideIcons.folderOpen,
+                label: 'Choose folder',
                 onPressed: library.chooseFolder,
               ),
             ),

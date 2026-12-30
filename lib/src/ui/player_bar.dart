@@ -1,116 +1,126 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/loop_mode.dart';
 import '../service/player-service.dart';
 import 'format.dart';
+import 'kit/button.dart';
+import 'kit/slider.dart';
+import 'kit/theme.dart';
 
 class PlayerBar extends StatelessWidget {
-  const PlayerBar({super.key});
+  const PlayerBar({super.key, required this.onQueue});
+
+  final VoidCallback onQueue;
 
   @override
   Widget build(BuildContext context) {
     final player = PlayerService.instance;
-    return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      child: Container(
-        height: 72,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.skip_previous),
-              onPressed: player.previous,
-            ),
-            StreamBuilder(
-              stream: player.playing,
-              builder: (context, snapshot) => IconButton(
-                icon: Icon(
-                  snapshot.data ?? false ? Icons.pause : Icons.play_arrow,
-                ),
+    return Container(
+      height: 72,
+      color: AppColors.surface,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          AppIconButton(
+            icon: LucideIcons.skipBack,
+            label: 'Previous',
+            onPressed: player.previous,
+          ),
+          StreamBuilder(
+            stream: player.playing,
+            builder: (context, snapshot) {
+              final playing = snapshot.data ?? false;
+              return AppIconButton(
+                icon: playing ? LucideIcons.pause : LucideIcons.play,
+                label: playing ? 'Pause' : 'Play',
                 onPressed: player.playOrPause,
-              ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.skip_next),
-              onPressed: player.next,
-            ),
-            StreamBuilder(
-              stream: player.loopModeChanges,
-              initialData: player.loopMode,
-              builder: (context, snapshot) {
-                final mode = snapshot.data!;
-                return IconButton(
-                  icon: Icon(
-                    mode == .one ? Icons.repeat_one : Icons.repeat,
-                    color: mode == .off
-                        ? null
-                        : Theme.of(context).colorScheme.primary,
-                  ),
-                  tooltip: 'Loop: ${mode.name}',
-                  // Cycles off, all, one
-                  onPressed: () => player.setLoopMode(
-                    LoopMode.values[(mode.index + 1) % LoopMode.values.length],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(width: 16),
-            StreamBuilder(
-              stream: player.currentTrack,
-              builder: (context, snapshot) {
-                final cover = snapshot.data?.coverPath;
-                return Row(
-                  children: [
-                    if (cover != null) ...[
-                      Image.file(File(cover), width: 56, cacheWidth: 112),
-                      const SizedBox(width: 12),
-                    ],
-                    SizedBox(
-                      width: 220,
-                      child: Column(
-                        mainAxisAlignment: .center,
-                        crossAxisAlignment: .start,
-                        children: [
-                          Text(
-                            snapshot.data?.title ?? '',
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                          ),
-                          Text(
-                            snapshot.data?.artist ?? '',
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
-            const Expanded(child: _SeekBar()),
-            const Icon(Icons.volume_up),
-            SizedBox(
-              width: 120,
-              child: StreamBuilder(
-                stream: player.volumeChanges,
-                initialData: player.volume,
-                builder: (context, snapshot) => Slider(
-                  max: 100,
-                  value: snapshot.data!.clamp(0, 100),
-                  onChanged: player.setVolume,
+              );
+            },
+          ),
+          AppIconButton(
+            icon: LucideIcons.skipForward,
+            label: 'Next',
+            onPressed: player.next,
+          ),
+          StreamBuilder(
+            stream: player.loopModeChanges,
+            initialData: player.loopMode,
+            builder: (context, snapshot) {
+              final mode = snapshot.data!;
+              return AppIconButton(
+                icon: mode == .one ? LucideIcons.repeat1 : LucideIcons.repeat,
+                label: 'Loop: ${mode.name}',
+                color: mode == .off ? AppColors.muted : AppColors.text,
+                // Cycles off, all, one
+                onPressed: () => player.setLoopMode(
+                  LoopMode.values[(mode.index + 1) % LoopMode.values.length],
                 ),
+              );
+            },
+          ),
+          const SizedBox(width: 16),
+          StreamBuilder(
+            stream: player.currentTrack,
+            builder: (context, snapshot) {
+              final cover = snapshot.data?.coverPath;
+              return Row(
+                children: [
+                  if (cover != null) ...[
+                    Image.file(File(cover), width: 56, cacheWidth: 112),
+                    const SizedBox(width: 12),
+                  ],
+                  SizedBox(
+                    width: 220,
+                    child: Column(
+                      mainAxisAlignment: .center,
+                      crossAxisAlignment: .start,
+                      children: [
+                        Text(
+                          snapshot.data?.title ?? '',
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                        ),
+                        Text(
+                          snapshot.data?.artist ?? '',
+                          maxLines: 1,
+                          overflow: .ellipsis,
+                          style: AppText.small,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(width: 16),
+          const Expanded(child: _SeekBar()),
+          const SizedBox(width: 24),
+          const Icon(LucideIcons.volume2),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 96,
+            child: StreamBuilder(
+              stream: player.volumeChanges,
+              initialData: player.volume,
+              builder: (context, snapshot) => AppSlider(
+                label: 'Volume',
+                max: 100,
+                value: snapshot.data!,
+                onChanged: player.setVolume,
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.queue_music),
-              onPressed: Scaffold.of(context).openEndDrawer,
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(width: 12),
+          AppIconButton(
+            icon: LucideIcons.listMusic,
+            label: 'Queue',
+            onPressed: onQueue,
+          ),
+        ],
       ),
     );
   }
@@ -126,8 +136,15 @@ class _SeekBar extends StatefulWidget {
 class _SeekBarState extends State<_SeekBar> {
   final _player = PlayerService.instance;
 
-  // Slider value while dragging, so playback updates don't move the thumb
+  // Slider value while dragging, so playback updates don't move it
   double? _dragging;
+
+  Future<void> _seek() async {
+    final target = _dragging;
+    if (target == null) return;
+    await _player.seek(Duration(milliseconds: target.round()));
+    if (mounted) setState(() => _dragging = null);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,25 +155,24 @@ class _SeekBarState extends State<_SeekBar> {
         builder: (context, positionSnapshot) {
           final duration = durationSnapshot.data ?? Duration.zero;
           final position = positionSnapshot.data ?? Duration.zero;
-          final max = duration.inMilliseconds.toDouble();
           final value = _dragging ?? position.inMilliseconds.toDouble();
           return Row(
+            spacing: 12,
             children: [
-              Text(formatDuration(Duration(milliseconds: value.round()))),
+              Text(
+                formatDuration(Duration(milliseconds: value.round())),
+                style: AppText.small,
+              ),
               Expanded(
-                child: Slider(
-                  max: max,
-                  value: value.clamp(0, max),
-                  onChanged: max == 0
-                      ? null
-                      : (v) => setState(() => _dragging = v),
-                  onChangeEnd: (v) async {
-                    await _player.seek(Duration(milliseconds: v.round()));
-                    if (mounted) setState(() => _dragging = null);
-                  },
+                child: AppSlider(
+                  label: 'Position',
+                  max: duration.inMilliseconds.toDouble(),
+                  value: value,
+                  onChanged: (v) => setState(() => _dragging = v),
+                  onChangeEnd: _seek,
                 ),
               ),
-              Text(formatDuration(duration)),
+              Text(formatDuration(duration), style: AppText.small),
             ],
           );
         },

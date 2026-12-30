@@ -1,8 +1,11 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/album.dart';
+import 'kit/pressable.dart';
+import 'kit/theme.dart';
 
 // A sliver, so search results can be listed below it
 class AlbumGrid extends StatelessWidget {
@@ -14,13 +17,13 @@ class AlbumGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(16),
       sliver: SliverGrid.builder(
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 200,
-          mainAxisExtent: 240,
-          crossAxisSpacing: 20,
-          mainAxisSpacing: 20,
+          mainAxisExtent: 250,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
         ),
         itemCount: albums.length,
         itemBuilder: (context, i) =>
@@ -39,17 +42,18 @@ class _AlbumTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cover = album.coverPath;
-    return InkWell(
-      onTap: onTap,
+    return Pressable(
+      onPressed: onTap,
+      padding: const EdgeInsets.all(8),
       child: Column(
         crossAxisAlignment: .start,
         children: [
           Expanded(
             child: Center(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: AppSizes.radius,
                 child: cover == null
-                    ? const Icon(Icons.album, size: 96)
+                    ? const Icon(LucideIcons.disc3, size: 96)
                     : Image.file(File(cover), cacheWidth: 400),
               ),
             ),
@@ -60,7 +64,7 @@ class _AlbumTile extends StatelessWidget {
             album.artist,
             maxLines: 1,
             overflow: .ellipsis,
-            style: Theme.of(context).textTheme.bodySmall,
+            style: AppText.small,
           ),
         ],
       ),

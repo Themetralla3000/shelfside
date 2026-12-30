@@ -1,12 +1,17 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/album.dart';
 import '../service/player-service.dart';
 import '../service/queue-service.dart';
 import 'format.dart';
 import 'playlist_dialogs.dart';
+import 'kit/button.dart';
+import 'kit/list_row.dart';
+import 'kit/page.dart';
+import 'kit/theme.dart';
 
 class AlbumPage extends StatelessWidget {
   const AlbumPage({super.key, required this.album});
@@ -17,9 +22,8 @@ class AlbumPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final player = PlayerService.instance;
     final cover = album.coverPath;
-    return Scaffold(
-      appBar: AppBar(),
-      body: ListView(
+    return SubPage(
+      child: ListView(
         padding: const EdgeInsets.all(24),
         children: [
           Row(
@@ -27,7 +31,7 @@ class AlbumPage extends StatelessWidget {
               SizedBox.square(
                 dimension: 200,
                 child: cover == null
-                    ? const Icon(Icons.album, size: 96)
+                    ? const Icon(LucideIcons.disc3, size: 96)
                     : Image.file(File(cover), cacheWidth: 400),
               ),
               const SizedBox(width: 24),
@@ -35,24 +39,21 @@ class AlbumPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: .start,
                   children: [
-                    Text(
-                      album.title,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
+                    Text(album.title, style: AppText.title),
                     Text([album.artist, ?album.year].join(' · ')),
                     const SizedBox(height: 16),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
-                        FilledButton.icon(
-                          icon: const Icon(Icons.play_arrow),
-                          label: const Text('Play'),
+                        AppButton(
+                          icon: LucideIcons.play,
+                          label: 'Play',
                           onPressed: () => player.playTracks(album.tracks),
                         ),
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.shuffle),
-                          label: const Text('Shuffle'),
+                        AppButton(
+                          icon: LucideIcons.shuffle,
+                          label: 'Shuffle',
                           onPressed: () =>
                               player.playTracks(album.tracks, shuffle: true),
                         ),
@@ -65,22 +66,22 @@ class AlbumPage extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           for (final (i, track) in album.tracks.indexed)
-            ListTile(
-              leading: Text('${track.number}'),
-              title: Text(track.title),
+            ListRow(
+              leading: Text('${track.number}', style: AppText.small),
+              title: track.title,
               trailing: Row(
                 mainAxisSize: .min,
                 children: [
-                  Text(formatDuration(track.duration)),
+                  Text(formatDuration(track.duration), style: AppText.small),
                   const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(Icons.queue_music),
-                    tooltip: 'Add to queue',
+                  AppIconButton(
+                    icon: LucideIcons.listEnd,
+                    label: 'Add to queue',
                     onPressed: () => QueueService.instance.append(track),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.playlist_add),
-                    tooltip: 'Add to playlist',
+                  AppIconButton(
+                    icon: LucideIcons.listPlus,
+                    label: 'Add to playlist',
                     onPressed: () => showAddToPlaylist(context, track),
                   ),
                 ],

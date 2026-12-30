@@ -1,6 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/track.dart';
+import 'kit/button.dart';
+import 'kit/list_row.dart';
 
 // Editable track list, shared by the queue and the playlists
 class ReorderableTrackList extends StatelessWidget {
@@ -21,22 +24,22 @@ class ReorderableTrackList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ReorderableListView.builder(
-      buildDefaultDragHandles: false,
+    return ReorderableList(
       itemCount: tracks.length,
       onReorderItem: onMove,
-      itemBuilder: (context, i) => ListTile(
+      itemBuilder: (context, i) => ListRow(
         // The same track can be repeated, so its path is not a valid key
         key: ValueKey(i),
         selected: i == current,
         leading: ReorderableDragStartListener(
           index: i,
-          child: const Icon(Icons.drag_handle),
+          child: const Icon(LucideIcons.gripVertical),
         ),
-        title: Text(tracks[i].title, maxLines: 1, overflow: .ellipsis),
-        subtitle: Text(tracks[i].artist, maxLines: 1, overflow: .ellipsis),
-        trailing: IconButton(
-          icon: const Icon(Icons.close),
+        title: tracks[i].title,
+        subtitle: tracks[i].artist,
+        trailing: AppIconButton(
+          icon: LucideIcons.x,
+          label: 'Remove',
           onPressed: () => onRemove(i),
         ),
         onTap: () => onTap(i),

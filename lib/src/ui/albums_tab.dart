@@ -1,10 +1,15 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../service/library-service.dart';
 import '../service/player-service.dart';
 import 'album_grid.dart';
 import 'album_page.dart';
 import 'format.dart';
+import 'kit/list_row.dart';
+import 'kit/page.dart';
+import 'kit/text_input.dart';
+import 'kit/theme.dart';
 
 class AlbumsTab extends StatefulWidget {
   const AlbumsTab({super.key});
@@ -23,11 +28,8 @@ class _AlbumsTabState extends State<AlbumsTab> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-          child: TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search),
-              hintText: 'Search',
-            ),
+          child: TextInput(
+            placeholder: 'Search',
             onChanged: (value) => setState(() => _query = value),
           ),
         ),
@@ -36,18 +38,24 @@ class _AlbumsTabState extends State<AlbumsTab> {
             slivers: [
               AlbumGrid(
                 albums: albums,
-                onTap: (album) => Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => AlbumPage(album: album)),
-                ),
+                onTap: (album) =>
+                    Navigator.of(context)
+                        .push(pageRoute<void>(AlbumPage(album: album))),
               ),
-              SliverList.builder(
-                itemCount: tracks.length,
-                itemBuilder: (context, i) => ListTile(
-                  leading: const Icon(Icons.music_note),
-                  title: Text(tracks[i].title),
-                  subtitle: Text(tracks[i].artist),
-                  trailing: Text(formatDuration(tracks[i].duration)),
-                  onTap: () => PlayerService.instance.playTracks([tracks[i]]),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                sliver: SliverList.builder(
+                  itemCount: tracks.length,
+                  itemBuilder: (context, i) => ListRow(
+                    leading: const Icon(LucideIcons.music),
+                    title: tracks[i].title,
+                    subtitle: tracks[i].artist,
+                    trailing: Text(
+                      formatDuration(tracks[i].duration),
+                      style: AppText.small,
+                    ),
+                    onTap: () => PlayerService.instance.playTracks([tracks[i]]),
+                  ),
                 ),
               ),
             ],

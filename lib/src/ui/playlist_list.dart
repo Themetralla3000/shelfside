@@ -1,8 +1,11 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../service/playlist-service.dart';
 import 'playlist_dialogs.dart';
 import 'playlist_page.dart';
+import 'kit/list_row.dart';
+import 'kit/page.dart';
 
 class PlaylistList extends StatelessWidget {
   const PlaylistList({super.key});
@@ -14,21 +17,19 @@ class PlaylistList extends StatelessWidget {
       listenable: service,
       builder: (context, _) => ListView(
         children: [
-          ListTile(
-            leading: const Icon(Icons.add),
-            title: const Text('New playlist'),
+          ListRow(
+            leading: const Icon(LucideIcons.plus),
+            title: 'New playlist',
             onTap: () => showCreatePlaylist(context),
           ),
           for (final playlist in service.playlists)
-            ListTile(
-              leading: const Icon(Icons.queue_music),
-              title: Text(playlist.name),
-              subtitle: Text('${playlist.tracks.length} tracks'),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => PlaylistPage(playlist: playlist),
-                ),
-              ),
+            ListRow(
+              leading: const Icon(LucideIcons.listMusic),
+              title: playlist.name,
+              subtitle: '${playlist.tracks.length} tracks',
+              onTap: () =>
+                  Navigator.of(context)
+                      .push(pageRoute<void>(PlaylistPage(playlist: playlist))),
             ),
         ],
       ),

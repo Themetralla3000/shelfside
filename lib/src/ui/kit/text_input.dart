@@ -1,0 +1,37 @@
+// Only the text field: selection, clipboard and IME are not worth rewriting
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTextField;
+import 'package:flutter/widgets.dart';
+
+import 'theme.dart';
+
+class TextInput extends StatelessWidget {
+  const TextInput({
+    super.key,
+    required this.placeholder,
+    this.autofocus = false,
+    this.onChanged,
+    this.onSubmitted,
+  });
+
+  final String placeholder;
+  final bool autofocus;
+  final void Function(String value)? onChanged, onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoTextField(
+      placeholder: placeholder,
+      placeholderStyle: const TextStyle(color: AppColors.muted),
+      autofocus: autofocus,
+      onChanged: onChanged,
+      onSubmitted: onSubmitted,
+      style: AppText.body,
+      cursorColor: AppColors.text,
+      padding: const EdgeInsets.all(12),
+      decoration: const BoxDecoration(
+        color: AppColors.highlight,
+        borderRadius: AppSizes.radius,
+      ),
+    );
+  }
+}

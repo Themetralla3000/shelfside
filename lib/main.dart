@@ -1,11 +1,9 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
 
 import 'src/service/library-service.dart';
 import 'src/service/media-session-service.dart';
-import 'src/ui/library_page.dart';
-import 'src/ui/player_bar.dart';
-import 'src/ui/queue_view.dart';
+import 'src/ui/app.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,26 +11,5 @@ Future<void> main() async {
   await MediaSessionService.init();
   await LibraryService.instance.init();
 
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(),
-      home: Scaffold(
-        // Nested navigator, so the player bar stays visible on every page
-        body: Navigator(
-          onGenerateRoute: (_) =>
-              MaterialPageRoute(builder: (_) => const LibraryPage()),
-        ),
-        endDrawer: const Drawer(child: QueueView()),
-        bottomNavigationBar: const PlayerBar(),
-      ),
-    );
-  }
+  runApp(const App());
 }
