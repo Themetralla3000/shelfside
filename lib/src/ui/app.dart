@@ -74,7 +74,8 @@ class _ShellState extends State<_Shell> {
   @override
   Widget build(BuildContext context) {
     return Focus(
-      canRequestFocus: false,
+      autofocus: true, // The shortcuts work before clicking anything
+      skipTraversal: true,
       onKeyEvent: _onKey,
       child: Stack(
         children: [
