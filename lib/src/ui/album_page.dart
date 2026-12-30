@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../domain/album.dart';
 import '../service/player-service.dart';
 import '../service/queue-service.dart';
+import 'format.dart';
 import 'playlist_dialogs.dart';
 
 class AlbumPage extends StatelessWidget {
@@ -70,6 +71,8 @@ class AlbumPage extends StatelessWidget {
               trailing: Row(
                 mainAxisSize: .min,
                 children: [
+                  Text(formatDuration(track.duration)),
+                  const SizedBox(width: 8),
                   IconButton(
                     icon: const Icon(Icons.queue_music),
                     tooltip: 'Add to queue',

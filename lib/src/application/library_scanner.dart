@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:audio_metadata_reader/audio_metadata_reader.dart';
 import 'package:path/path.dart' as p;
 
 import '../domain/track.dart';
@@ -24,6 +25,7 @@ class LibraryScanner {
     return [for (final d in byDir.entries) _buildAlbum(d.key, d.value)];
   }
 
+  // Tags win, folder and file names are the fallback
   Album _buildAlbum(String key, List<File> files) {
     final folder = p.basename(key);
     final sep = folder.indexOf(' - ');
@@ -32,24 +34,34 @@ class LibraryScanner {
 
     final yearMatch = _albumYearPattern.firstMatch(rest);
     final albumTitle = yearMatch?.group(1) ?? rest;
-    final year = yearMatch == null ? null : int.parse(yearMatch.group(2)!);
+    // The folder has the original year, the DATE tag is the edition's
+    var year = yearMatch == null ? null : int.parse(yearMatch.group(2)!);
 
     final cover = File(p.join(key, 'cover.jpg'));
+    final coverPath = cover.existsSync() ? cover.path : null;
 
     final tracks = <Track>[];
+    String? tagAlbum, tagAlbumArtist;
     for (final f in files) {
-      final result = parseName(p.basename(f.path));
-      if (result == null) continue;
+      final tags = _readTags(f);
+      tagAlbum ??= _text(tags?.album);
+      tagAlbumArtist ??= _text(tags?.albumArtist);
+      // The MP3 parser returns year 0 when there is none
+      final tagYear = tags?.year?.year;
+      if (tagYear != null && tagYear > 0) year ??= tagYear;
 
-      final (disc, number, title) = result;
+      final (disc, number, title) =
+          parseName(p.basename(f.path)) ??
+          (1, 0, p.basenameWithoutExtension(f.path));
       tracks.add(
         Track(
           path: f.path,
-          title: title,
-          artist: artist,
-          number: number,
-          disc: disc,
-          duration: Duration.zero,
+          title: _text(tags?.title) ?? title,
+          artist: _text(tags?.artist) ?? artist,
+          number: tags?.trackNumber ?? number,
+          disc: tags?.discNumber ?? disc,
+          duration: tags?.duration ?? Duration.zero,
+          coverPath: coverPath,
         ),
       );
     }
@@ -61,13 +73,25 @@ class LibraryScanner {
 
     return Album(
       path: key,
-      title: albumTitle,
-      artist: artist,
+      title: tagAlbum ?? albumTitle,
+      artist: tagAlbumArtist ?? artist,
       year: year,
-      coverPath: cover.existsSync() ? cover.path : null,
+      coverPath: coverPath,
       tracks: tracks,
     );
   }
+
+  // Null if the file cannot be parsed, so one bad file doesn't stop the scan
+  AudioMetadata? _readTags(File file) {
+    try {
+      return readMetadata(file);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? _text(String? value) =>
+      value == null || value.trim().isEmpty ? null : value.trim();
 
   (int disc, int number, String title)? parseName(String fileName) {
     final match = _trackNamePattern.firstMatch(fileName);

@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../service/player-service.dart';
+import 'format.dart';
 
 class PlayerBar extends StatelessWidget {
   const PlayerBar({super.key});
@@ -33,28 +36,39 @@ class PlayerBar extends StatelessWidget {
               onPressed: player.next,
             ),
             const SizedBox(width: 16),
-            SizedBox(
-              width: 220,
-              child: StreamBuilder(
-                stream: player.currentTrack,
-                builder: (context, snapshot) => Column(
-                  mainAxisSize: .min,
-                  crossAxisAlignment: .start,
+            StreamBuilder(
+              stream: player.currentTrack,
+              builder: (context, snapshot) {
+                final cover = snapshot.data?.coverPath;
+                return Row(
                   children: [
-                    Text(
-                      snapshot.data?.title ?? '',
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                    ),
-                    Text(
-                      snapshot.data?.artist ?? '',
-                      maxLines: 1,
-                      overflow: .ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
+                    if (cover != null) ...[
+                      Image.file(File(cover), width: 56, cacheWidth: 112),
+                      const SizedBox(width: 12),
+                    ],
+                    SizedBox(
+                      width: 220,
+                      child: Column(
+                        mainAxisAlignment: .center,
+                        crossAxisAlignment: .start,
+                        children: [
+                          Text(
+                            snapshot.data?.title ?? '',
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                          ),
+                          Text(
+                            snapshot.data?.artist ?? '',
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
                     ),
                   ],
-                ),
-              ),
+                );
+              },
             ),
             const Expanded(child: _SeekBar()),
             IconButton(
@@ -94,7 +108,7 @@ class _SeekBarState extends State<_SeekBar> {
           final value = _dragging ?? position.inMilliseconds.toDouble();
           return Row(
             children: [
-              Text(_format(Duration(milliseconds: value.round()))),
+              Text(formatDuration(Duration(milliseconds: value.round()))),
               Expanded(
                 child: Slider(
                   max: max,
@@ -108,14 +122,11 @@ class _SeekBarState extends State<_SeekBar> {
                   },
                 ),
               ),
-              Text(_format(duration)),
+              Text(formatDuration(duration)),
             ],
           );
         },
       ),
     );
   }
-
-  String _format(Duration d) =>
-      '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 }
