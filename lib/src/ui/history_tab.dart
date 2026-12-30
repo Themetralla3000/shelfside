@@ -21,10 +21,13 @@ class HistoryTab extends StatelessWidget {
           slivers: [
             const _Heading('Most played'),
             if (tracks.isEmpty)
-              const SliverPadding(
-                padding: EdgeInsets.symmetric(horizontal: 24),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
                 sliver: SliverToBoxAdapter(
-                  child: Text('Nothing played yet', style: AppText.small),
+                  child: Text(
+                    'Nothing played yet',
+                    style: AppText.small(context),
+                  ),
                 ),
               ),
             SliverPadding(
@@ -35,7 +38,7 @@ class HistoryTab extends StatelessWidget {
                   track: tracks[i],
                   leading: Text(
                     '${history.playsOf(tracks[i])}×',
-                    style: AppText.small,
+                    style: AppText.small(context),
                   ),
                   subtitle: tracks[i].artist,
                   onTap: () =>

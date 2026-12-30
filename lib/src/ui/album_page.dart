@@ -69,7 +69,7 @@ class AlbumPage extends StatelessWidget {
               TrackRow(
                 track: track,
                 selected: track.path == snapshot.data?.path,
-                leading: Text('${track.number}', style: AppText.small),
+                leading: Text('${track.number}', style: AppText.small(context)),
                 onTap: () => player.playTracks(album.tracks, index: i),
               ),
           ],

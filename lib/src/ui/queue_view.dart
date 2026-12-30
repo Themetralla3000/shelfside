@@ -12,7 +12,7 @@ class QueueView extends StatelessWidget {
   Widget build(BuildContext context) {
     final queue = QueueService.instance;
     return ColoredBox(
-      color: AppColors.surface,
+      color: AppColors.of(context).surface,
       child: Column(
         children: [
           Padding(

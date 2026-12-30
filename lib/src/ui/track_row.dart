@@ -37,7 +37,7 @@ class TrackRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: .min,
         children: [
-          Text(formatDuration(track.duration), style: AppText.small),
+          Text(formatDuration(track.duration), style: AppText.small(context)),
           const SizedBox(width: 8),
           AppIconButton(
             icon: LucideIcons.listStart,

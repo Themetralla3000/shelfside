@@ -22,7 +22,7 @@ class PlayerBar extends StatelessWidget {
     final player = PlayerService.instance;
     return Container(
       height: 72,
-      color: AppColors.surface,
+      color: AppColors.of(context).surface,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
@@ -56,7 +56,9 @@ class PlayerBar extends StatelessWidget {
               return AppIconButton(
                 icon: mode == .one ? LucideIcons.repeat1 : LucideIcons.repeat,
                 label: 'Loop: ${mode.name}',
-                color: mode == .off ? AppColors.muted : AppColors.text,
+                color: mode == .off
+                    ? AppColors.of(context).muted
+                    : AppColors.text,
                 // Cycles off, all, one
                 onPressed: () => player.setLoopMode(
                   LoopMode.values[(mode.index + 1) % LoopMode.values.length],
@@ -105,7 +107,7 @@ class PlayerBar extends StatelessWidget {
                             track?.artist ?? '',
                             maxLines: 1,
                             overflow: .ellipsis,
-                            style: AppText.small,
+                            style: AppText.small(context),
                           ),
                         ],
                       ),
@@ -182,7 +184,7 @@ class _SeekBarState extends State<_SeekBar> {
             children: [
               Text(
                 formatDuration(Duration(milliseconds: value.round())),
-                style: AppText.small,
+                style: AppText.small(context),
               ),
               Expanded(
                 child: AppSlider(
@@ -193,7 +195,7 @@ class _SeekBarState extends State<_SeekBar> {
                   onChangeEnd: _seek,
                 ),
               ),
-              Text(formatDuration(duration), style: AppText.small),
+              Text(formatDuration(duration), style: AppText.small(context)),
             ],
           );
         },

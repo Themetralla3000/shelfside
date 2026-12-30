@@ -8,12 +8,19 @@ import 'kit/page.dart';
 final navigatorKey = GlobalKey<NavigatorState>();
 final homeTab = ValueNotifier(0);
 final searchFocus = FocusNode();
+final openedAlbum = ValueNotifier<Album?>(null);
+Route<void>? _albumRoute;
 
 void _goHome() => navigatorKey.currentState?.popUntil((route) => route.isFirst);
 
 void openAlbum(Album album) {
   _goHome();
-  navigatorKey.currentState?.push(pageRoute<void>(AlbumPage(album: album)));
+  final route = _albumRoute = pageRoute<void>(AlbumPage(album: album));
+  openedAlbum.value = album;
+  navigatorKey.currentState?.push(route).then((_) {
+    // Unless it was closed to open another one
+    if (_albumRoute == route) openedAlbum.value = null;
+  });
 }
 
 void openSearch() {

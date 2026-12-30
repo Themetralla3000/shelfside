@@ -34,7 +34,9 @@ class HomePage extends StatelessWidget {
                     child: Text(
                       name,
                       style: AppText.heading.copyWith(
-                        color: i == tab ? AppColors.text : AppColors.muted,
+                        color: i == tab
+                            ? AppColors.text
+                            : AppColors.of(context).muted,
                       ),
                     ),
                   ),

@@ -16,8 +16,8 @@ Future<T?> showAppDialog<T>(
       width: 360,
       margin: const EdgeInsets.all(24),
       padding: const EdgeInsets.all(20),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: AppColors.of(context).surface,
         borderRadius: AppSizes.radius,
       ),
       child: SingleChildScrollView(

@@ -7,8 +7,8 @@ import 'theme.dart';
 Route<T> pageRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionDuration: Duration.zero,
   reverseTransitionDuration: Duration.zero,
-  pageBuilder: (_, _, _) =>
-      ColoredBox(color: AppColors.background, child: page),
+  pageBuilder: (context, _, _) =>
+      ColoredBox(color: AppColors.of(context).background, child: page),
 );
 
 // A page with a back button on top

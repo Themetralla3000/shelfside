@@ -55,11 +55,11 @@ class AppIconButton extends StatelessWidget {
         opacity: animation,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: const BoxDecoration(
-            color: AppColors.highlight,
+          decoration: BoxDecoration(
+            color: AppColors.of(context).highlight,
             borderRadius: AppSizes.radius,
           ),
-          child: Text(label, style: AppText.small),
+          child: Text(label, style: AppText.small(context)),
         ),
       ),
       child: Pressable(
