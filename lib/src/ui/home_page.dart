@@ -35,6 +35,11 @@ class HomePage extends StatelessWidget {
                   ),
                 const Spacer(),
                 AppIconButton(
+                  icon: LucideIcons.refreshCw,
+                  label: 'Refresh library',
+                  onPressed: LibraryService.instance.refresh,
+                ),
+                AppIconButton(
                   icon: LucideIcons.folderOpen,
                   label: 'Change library folder',
                   onPressed: LibraryService.instance.chooseFolder,

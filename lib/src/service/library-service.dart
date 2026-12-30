@@ -42,6 +42,8 @@ class LibraryService extends ChangeNotifier {
     }
   }
 
+  Future<void> refresh() => _open(_root!);
+
   // Loads albums and playlists. False if the folder cannot be read
   Future<bool> _open(String root) async {
     try {
