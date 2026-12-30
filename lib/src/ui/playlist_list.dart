@@ -6,6 +6,7 @@ import 'playlist_dialogs.dart';
 import 'playlist_page.dart';
 import 'kit/list_row.dart';
 import 'kit/page.dart';
+import 'kit/theme.dart';
 
 class PlaylistList extends StatelessWidget {
   const PlaylistList({super.key});
@@ -16,6 +17,7 @@ class PlaylistList extends StatelessWidget {
     return ListenableBuilder(
       listenable: service,
       builder: (context, _) => ListView(
+        padding: const EdgeInsets.only(bottom: AppSizes.overhang),
         children: [
           ListRow(
             leading: const Icon(LucideIcons.plus),

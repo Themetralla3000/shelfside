@@ -7,6 +7,7 @@ import '../service/player-service.dart';
 import 'album_grid.dart';
 import 'kit/button.dart';
 import 'kit/text_input.dart';
+import 'kit/theme.dart';
 import 'navigation.dart';
 import 'track_row.dart';
 
@@ -57,7 +58,12 @@ class _AlbumsTabState extends State<AlbumsTab> {
             slivers: [
               AlbumGrid(albums: albums, onTap: openAlbum),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.fromLTRB(
+                  12,
+                  0,
+                  12,
+                  AppSizes.overhang,
+                ),
                 sliver: SliverList.builder(
                   itemCount: tracks.length,
                   itemBuilder: (context, i) => TrackRow(

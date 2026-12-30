@@ -9,12 +9,14 @@ class Pressable extends StatefulWidget {
     required this.onPressed,
     this.label,
     this.padding = EdgeInsets.zero,
+    this.radius = AppSizes.radius,
     required this.child,
   });
 
   final VoidCallback? onPressed;
   final String? label; // For screen readers, when the child has no text
   final EdgeInsets padding;
+  final BorderRadius radius;
   final Widget child;
 
   @override
@@ -50,12 +52,12 @@ class _PressableState extends State<Pressable> {
               color: enabled && _hovered
                   ? AppColors.of(context).highlight
                   : null,
-              borderRadius: AppSizes.radius,
+              borderRadius: widget.radius,
             ),
             foregroundDecoration: _focused
                 ? BoxDecoration(
                     border: Border.all(color: AppColors.text),
-                    borderRadius: AppSizes.radius,
+                    borderRadius: widget.radius,
                   )
                 : null,
             child: Opacity(opacity: enabled ? 1 : 0.4, child: widget.child),

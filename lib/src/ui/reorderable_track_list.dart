@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../domain/track.dart';
 import 'kit/button.dart';
 import 'kit/list_row.dart';
+import 'kit/theme.dart';
 
 // Editable track list, shared by the queue and the playlists
 class ReorderableTrackList extends StatelessWidget {
@@ -25,6 +26,7 @@ class ReorderableTrackList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReorderableList(
+      padding: const EdgeInsets.only(bottom: AppSizes.overhang),
       itemCount: tracks.length,
       onReorderItem: onMove,
       itemBuilder: (context, i) => ListRow(

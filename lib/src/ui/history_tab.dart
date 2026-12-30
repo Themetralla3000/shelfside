@@ -48,6 +48,9 @@ class HistoryTab extends StatelessWidget {
             ),
             const _Heading('Not played in a while'),
             AlbumGrid(albums: history.forgotten, onTap: openAlbum),
+            const SliverPadding(
+              padding: EdgeInsets.only(bottom: AppSizes.overhang),
+            ),
           ],
         );
       },

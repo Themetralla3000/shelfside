@@ -76,23 +76,31 @@ class _ShellState extends State<_Shell> {
     return Focus(
       canRequestFocus: false,
       onKeyEvent: _onKey,
-      child: Column(
+      child: Stack(
         children: [
-          Expanded(
-            child: Row(
-              children: [
-                Expanded(
-                  child: Navigator(
-                    key: navigatorKey,
-                    onGenerateRoute: (_) =>
-                        pageRoute<void>(const LibraryPage()),
-                  ),
+          Column(
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Navigator(
+                        key: navigatorKey,
+                        onGenerateRoute: (_) =>
+                            pageRoute<void>(const LibraryPage()),
+                      ),
+                    ),
+                    if (_showQueue)
+                      const SizedBox(width: 320, child: QueueView()),
+                  ],
                 ),
-                if (_showQueue) const SizedBox(width: 320, child: QueueView()),
-              ],
-            ),
+              ),
+              PlayerBar(
+                onQueue: () => setState(() => _showQueue = !_showQueue),
+              ),
+            ],
           ),
-          PlayerBar(onQueue: () => setState(() => _showQueue = !_showQueue)),
+          const Positioned(left: 20, bottom: 8, child: BarDisc()),
         ],
       ),
     );
