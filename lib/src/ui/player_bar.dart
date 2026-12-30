@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../domain/loop_mode.dart';
 import '../service/player-service.dart';
 import 'format.dart';
 
@@ -34,6 +35,26 @@ class PlayerBar extends StatelessWidget {
             IconButton(
               icon: const Icon(Icons.skip_next),
               onPressed: player.next,
+            ),
+            StreamBuilder(
+              stream: player.loopModeChanges,
+              initialData: player.loopMode,
+              builder: (context, snapshot) {
+                final mode = snapshot.data!;
+                return IconButton(
+                  icon: Icon(
+                    mode == .one ? Icons.repeat_one : Icons.repeat,
+                    color: mode == .off
+                        ? null
+                        : Theme.of(context).colorScheme.primary,
+                  ),
+                  tooltip: 'Loop: ${mode.name}',
+                  // Cycles off, all, one
+                  onPressed: () => player.setLoopMode(
+                    LoopMode.values[(mode.index + 1) % LoopMode.values.length],
+                  ),
+                );
+              },
             ),
             const SizedBox(width: 16),
             StreamBuilder(
@@ -71,6 +92,19 @@ class PlayerBar extends StatelessWidget {
               },
             ),
             const Expanded(child: _SeekBar()),
+            const Icon(Icons.volume_up),
+            SizedBox(
+              width: 120,
+              child: StreamBuilder(
+                stream: player.volumeChanges,
+                initialData: player.volume,
+                builder: (context, snapshot) => Slider(
+                  max: 100,
+                  value: snapshot.data!.clamp(0, 100),
+                  onChanged: player.setVolume,
+                ),
+              ),
+            ),
             IconButton(
               icon: const Icon(Icons.queue_music),
               onPressed: Scaffold.of(context).openEndDrawer,

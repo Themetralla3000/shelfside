@@ -1,4 +1,5 @@
 import 'package:media_kit/media_kit.dart' hide Track;
+import 'package:audio/src/domain/loop_mode.dart';
 import 'package:audio/src/domain/track.dart';
 
 class PlayerService {
@@ -12,6 +13,20 @@ class PlayerService {
   Stream<Track?> get currentTrack => _player.stream.playlist.map(
     (p) => p.medias.isEmpty ? null : p.medias[p.index].extras?['track'],
   );
+
+  double get volume => _player.state.volume; // 0 to 100
+  Stream<double> get volumeChanges => _player.stream.volume;
+  Future<void> setVolume(double volume) => _player.setVolume(volume);
+
+  LoopMode get loopMode => _toLoopMode(_player.state.playlistMode);
+  Stream<LoopMode> get loopModeChanges =>
+      _player.stream.playlistMode.map(_toLoopMode);
+  Future<void> setLoopMode(LoopMode mode) =>
+      _player.setPlaylistMode(switch (mode) {
+        LoopMode.off => PlaylistMode.none,
+        LoopMode.all => PlaylistMode.loop,
+        LoopMode.one => PlaylistMode.single,
+      });
 
   Future<void> playOrPause() => _player.playOrPause();
   Future<void> next() => _player.next();
@@ -39,6 +54,12 @@ class PlayerService {
     if (shuffle) medias.shuffle();
     await _player.open(Playlist(medias, index: index));
   }
+
+  LoopMode _toLoopMode(PlaylistMode mode) => switch (mode) {
+    PlaylistMode.none => LoopMode.off,
+    PlaylistMode.loop => LoopMode.all,
+    PlaylistMode.single => LoopMode.one,
+  };
 
   Media _toMedia(Track t) => Media(t.path, extras: {'track': t});
 
