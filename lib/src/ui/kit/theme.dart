@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-// Every color, text style and size of the app. Placeholder values until the
-// visual identity is ready
+// Every color, text style and size of the app.
 abstract final class AppColors {
   static const background = Color(0xFF17181A);
   static const surface = Color(0xFF232427);
@@ -14,6 +13,7 @@ abstract final class AppColors {
 abstract final class AppText {
   static const body = TextStyle(
     color: AppColors.text,
+    fontFamily: 'Archivo',
     fontSize: 15,
     height: 1.35,
     decoration: TextDecoration.none,
@@ -24,6 +24,6 @@ abstract final class AppText {
 }
 
 abstract final class AppSizes {
-  static const radius = BorderRadius.all(Radius.circular(6));
+  static const radius = BorderRadius.all(Radius.circular(2));
   static const icon = 20.0;
 }
