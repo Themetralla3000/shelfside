@@ -2,12 +2,15 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/loop_mode.dart';
+import '../service/library-service.dart';
 import '../service/player-service.dart';
 import 'disc.dart';
 import 'format.dart';
 import 'kit/button.dart';
+import 'kit/pressable.dart';
 import 'kit/slider.dart';
 import 'kit/theme.dart';
+import 'navigation.dart';
 
 class PlayerBar extends StatelessWidget {
   const PlayerBar({super.key, required this.onQueue});
@@ -67,41 +70,48 @@ class PlayerBar extends StatelessWidget {
             initialData: player.current,
             builder: (context, snapshot) {
               final track = snapshot.data;
-              return Row(
-                children: [
-                  if (track != null) ...[
-                    StreamBuilder(
-                      stream: player.playing,
-                      initialData: player.isPlaying,
-                      builder: (context, snapshot) => Disc(
-                        imagePath: track.discPath,
-                        size: 56,
-                        spinning: snapshot.data!,
+              final album = track == null
+                  ? null
+                  : LibraryService.instance.albumOf(track);
+              return Pressable(
+                onPressed: album == null ? null : () => openAlbum(album),
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  children: [
+                    if (track != null) ...[
+                      StreamBuilder(
+                        stream: player.playing,
+                        initialData: player.isPlaying,
+                        builder: (context, snapshot) => Disc(
+                          imagePath: track.discPath,
+                          size: 56,
+                          spinning: snapshot.data!,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                    SizedBox(
+                      width: 220,
+                      child: Column(
+                        mainAxisAlignment: .center,
+                        crossAxisAlignment: .start,
+                        children: [
+                          Text(
+                            track?.title ?? '',
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                          ),
+                          Text(
+                            track?.artist ?? '',
+                            maxLines: 1,
+                            overflow: .ellipsis,
+                            style: AppText.small,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 12),
                   ],
-                  SizedBox(
-                    width: 220,
-                    child: Column(
-                      mainAxisAlignment: .center,
-                      crossAxisAlignment: .start,
-                      children: [
-                        Text(
-                          track?.title ?? '',
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                        ),
-                        Text(
-                          track?.artist ?? '',
-                          maxLines: 1,
-                          overflow: .ellipsis,
-                          style: AppText.small,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               );
             },
           ),

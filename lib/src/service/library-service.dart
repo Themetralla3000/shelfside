@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/album.dart';
@@ -59,6 +60,10 @@ class LibraryService extends ChangeNotifier {
     notifyListeners();
     return true;
   }
+
+  // Null if the track is not from this library
+  Album? albumOf(Track track) =>
+      albums.where((a) => a.path == p.dirname(track.path)).firstOrNull;
 
   Future<void> setSort(AlbumSort sort) {
     _sort = sort;

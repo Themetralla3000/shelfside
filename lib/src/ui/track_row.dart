@@ -16,12 +16,14 @@ class TrackRow extends StatelessWidget {
     required this.track,
     required this.leading,
     this.subtitle,
+    this.selected = false,
     required this.onTap,
   });
 
   final Track track;
   final Widget leading;
   final String? subtitle;
+  final bool selected;
   final VoidCallback onTap;
 
   @override
@@ -31,6 +33,7 @@ class TrackRow extends StatelessWidget {
       leading: leading,
       title: track.title,
       subtitle: subtitle,
+      selected: selected,
       trailing: Row(
         mainAxisSize: .min,
         children: [

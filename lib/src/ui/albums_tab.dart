@@ -5,9 +5,7 @@ import '../domain/album_sort.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
 import 'album_grid.dart';
-import 'album_page.dart';
 import 'kit/button.dart';
-import 'kit/page.dart';
 import 'kit/text_input.dart';
 import 'navigation.dart';
 import 'track_row.dart';
@@ -57,12 +55,7 @@ class _AlbumsTabState extends State<AlbumsTab> {
         Expanded(
           child: CustomScrollView(
             slivers: [
-              AlbumGrid(
-                albums: albums,
-                onTap: (album) =>
-                    Navigator.of(context)
-                        .push(pageRoute<void>(AlbumPage(album: album))),
-              ),
+              AlbumGrid(albums: albums, onTap: openAlbum),
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 sliver: SliverList.builder(
