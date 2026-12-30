@@ -78,10 +78,31 @@ class LibraryScanner {
       artist: tagAlbumArtist ?? artist,
       year: year,
       coverPath: coverPath,
+      backPath: _existing(p.join(key, 'back.jpg')),
+      booklet: _booklet(Directory(p.join(key, 'scans'))),
       // The folder date also changes when a cover or a scan is added
       added: files.first.lastModifiedSync(),
       tracks: tracks,
     );
+  }
+
+  // The pages in scans/, like "03-Booklet.jpg" or "edition-US-03-Booklet.jpg"
+  List<String> _booklet(Directory dir) {
+    if (!dir.existsSync()) return const [];
+    final all = [
+      for (final f in dir.listSync())
+        if (p.basename(f.path).contains('Booklet')) f.path,
+    ]..sort();
+    // Raw scans repeat the edited ones
+    final edited = all.where((path) => !path.contains('Raw')).toList();
+    final pages = edited.isEmpty ? all : edited;
+    // With several editions, only the first one
+    String edition(String path) =>
+        p.basename(path).split(RegExp(r'\d\d-')).first;
+    return [
+      for (final path in pages)
+        if (edition(path) == edition(pages.first)) path,
+    ];
   }
 
   // Null if the file cannot be parsed, so one bad file doesn't stop the scan

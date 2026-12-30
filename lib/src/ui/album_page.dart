@@ -11,6 +11,7 @@ import 'kit/button.dart';
 import 'kit/page.dart';
 import 'kit/pressable.dart';
 import 'kit/theme.dart';
+import 'scan_viewer.dart';
 import 'track_row.dart';
 
 class AlbumPage extends StatelessWidget {
@@ -61,13 +62,28 @@ class AlbumPage extends StatelessWidget {
               Positioned(
                 left: 24,
                 top: 8,
-                child: _Case(
-                  album: album,
-                  // While it plays, the disc is in the player bar
-                  empty:
-                      current != null &&
-                      LibraryService.instance.albumOf(current)?.path ==
-                          album.path,
+                child: Column(
+                  crossAxisAlignment: .start,
+                  spacing: 20,
+                  children: [
+                    _Case(
+                      album: album,
+                      // While it plays, the disc is in the player bar
+                      empty:
+                          current != null &&
+                          LibraryService.instance.albumOf(current)?.path ==
+                              album.path,
+                    ),
+                    Row(
+                      spacing: 12,
+                      children: [
+                        if (album.backPath case final back?)
+                          _Scan(album: album, label: 'Back', path: back),
+                        if (album.booklet.firstOrNull case final page?)
+                          _Scan(album: album, label: 'Booklet', path: page),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -193,6 +209,53 @@ class _Case extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _Scan extends StatelessWidget {
+  const _Scan({required this.album, required this.label, required this.path});
+
+  final Album album;
+  final String label, path;
+
+  @override
+  Widget build(BuildContext context) {
+    return Pressable.builder(
+      onPressed: () =>
+          Navigator.of(context)
+              .push(pageRoute<void>(ScanViewer(album: album, initial: path))),
+      builder: (active) => Column(
+        crossAxisAlignment: .start,
+        spacing: 6,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            transform: Matrix4.translationValues(0, active ? -4 : 0, 0),
+            decoration: const BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x59000000),
+                  offset: Offset(0, 2),
+                  blurRadius: 8,
+                ),
+              ],
+            ),
+            child: Image.file(
+              File(path),
+              width: 114,
+              height: 88,
+              cacheWidth: 400,
+              fit: .cover,
+            ),
+          ),
+          Text(
+            label,
+            style: AppText.small(context)
+                .copyWith(color: active ? AppColors.text : null),
+          ),
+        ],
       ),
     );
   }
