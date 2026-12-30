@@ -9,6 +9,7 @@ import '../domain/album.dart';
 import '../domain/album_sort.dart';
 import '../domain/track.dart';
 import '../application/library_scanner.dart';
+import 'history-service.dart';
 import 'playlist-service.dart';
 
 // singleton class for consulting the full library
@@ -51,6 +52,7 @@ class LibraryService extends ChangeNotifier {
       final albums = await _scanner.scan(root)
         ..sort(_compare);
       PlaylistService.instance.load(root, albums);
+      HistoryService.instance.load(root, albums);
       _albums = albums;
     } on FileSystemException catch (e) {
       debugPrint('Cannot load the library: $e');

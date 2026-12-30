@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../service/library-service.dart';
 import 'albums_tab.dart';
+import 'history_tab.dart';
 import 'kit/button.dart';
 import 'kit/pressable.dart';
 import 'kit/theme.dart';
@@ -22,7 +23,11 @@ class HomePage extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
             child: Row(
               children: [
-                for (final (i, name) in ['Albums', 'Playlists'].indexed)
+                for (final (i, name) in [
+                  'Albums',
+                  'Playlists',
+                  'History',
+                ].indexed)
                   Pressable(
                     onPressed: () => homeTab.value = i,
                     padding: const EdgeInsets.all(12),
@@ -51,7 +56,7 @@ class HomePage extends StatelessWidget {
             // Keeps the search and the scroll of the hidden tab
             child: IndexedStack(
               index: tab,
-              children: const [AlbumsTab(), PlaylistList()],
+              children: const [AlbumsTab(), PlaylistList(), HistoryTab()],
             ),
           ),
         ],
