@@ -46,13 +46,13 @@ class AlbumPage extends StatelessWidget {
                         FilledButton.icon(
                           icon: const Icon(Icons.play_arrow),
                           label: const Text('Play'),
-                          onPressed: () => player.playPlaylist(album),
+                          onPressed: () => player.playTracks(album.tracks),
                         ),
                         OutlinedButton.icon(
                           icon: const Icon(Icons.shuffle),
                           label: const Text('Shuffle'),
                           onPressed: () =>
-                              player.playPlaylist(album, shuffle: true),
+                              player.playTracks(album.tracks, shuffle: true),
                         ),
                       ],
                     ),
@@ -70,7 +70,7 @@ class AlbumPage extends StatelessWidget {
                 icon: const Icon(Icons.playlist_add),
                 onPressed: () => QueueService.instance.append(track),
               ),
-              onTap: () => player.playPlaylist(album, index: i),
+              onTap: () => player.playTracks(album.tracks, index: i),
             ),
         ],
       ),

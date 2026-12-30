@@ -57,6 +57,10 @@ class PlayerBar extends StatelessWidget {
               ),
             ),
             const Expanded(child: _SeekBar()),
+            IconButton(
+              icon: const Icon(Icons.queue_music),
+              onPressed: Scaffold.of(context).openEndDrawer,
+            ),
           ],
         ),
       ),

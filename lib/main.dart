@@ -5,6 +5,7 @@ import 'src/service/library-service.dart';
 import 'src/ui/album_grid.dart';
 import 'src/ui/album_page.dart';
 import 'src/ui/player_bar.dart';
+import 'src/ui/queue_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,6 +35,7 @@ class MyApp extends StatelessWidget {
             ),
           ),
         ),
+        endDrawer: const Drawer(child: QueueView()),
         bottomNavigationBar: const PlayerBar(),
       ),
     );

@@ -1,4 +1,3 @@
-import 'package:audio/src/domain/album.dart';
 import 'package:media_kit/media_kit.dart' hide Track;
 import 'package:audio/src/domain/track.dart';
 
@@ -19,21 +18,30 @@ class PlayerService {
   Future<void> previous() => _player.previous();
   Future<void> seek(Duration position) => _player.seek(position);
 
-  // Plays the whole album, starting at the track in [index]
-  Future<void> playPlaylist(
-    Album album, {
+  (List<Track>, int) get queue => _toQueue(_player.state.playlist);
+  Stream<(List<Track>, int)> get queueChanges =>
+      _player.stream.playlist.map(_toQueue);
+
+  Future<void> append(Track track) => _player.add(_toMedia(track));
+  Future<void> jump(int index) => _player.jump(index);
+  Future<void> remove(int index) => _player.remove(index);
+  // [to] is the final position. media_kit expects the one before removing [from]
+  Future<void> move(int from, int to) =>
+      _player.move(from, to > from ? to + 1 : to);
+
+  // Replaces the queue with [tracks] and starts at [index]
+  Future<void> playTracks(
+    List<Track> tracks, {
     int index = 0,
     bool shuffle = false,
   }) async {
-    final tracks = [...album.tracks];
-    if (shuffle) tracks.shuffle();
-    await _player.open(Playlist(tracks.map(_toMedia).toList(), index: index));
+    final medias = tracks.map(_toMedia).toList();
+    if (shuffle) medias.shuffle();
+    await _player.open(Playlist(medias, index: index));
   }
 
-  bool get hasPlaylist => _player.state.playlist.medias.isNotEmpty;
-
-  Future<void> playTrack(Track track) => _player.open(_toMedia(track));
-  Future<void> append(Track track) => _player.add(_toMedia(track));
-
   Media _toMedia(Track t) => Media(t.path, extras: {'track': t});
+
+  (List<Track>, int) _toQueue(Playlist p) =>
+      ([for (final m in p.medias) m.extras!['track'] as Track], p.index);
 }
