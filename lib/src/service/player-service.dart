@@ -37,6 +37,11 @@ class PlayerService {
   Future<void> next() => _player.next();
   Future<void> previous() => _player.previous();
   Future<void> seek(Duration position) => _player.seek(position);
+  Future<void> seekBy(Duration offset) {
+    final target = currentPosition + offset;
+    if (target < Duration.zero) return seek(Duration.zero);
+    return seek(target > currentDuration ? currentDuration : target);
+  }
 
   (List<Track>, int) get queue => _toQueue(_player.state.playlist);
   Stream<(List<Track>, int)> get queueChanges =>

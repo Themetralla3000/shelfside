@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-// Anything clickable: hover and focus highlight, and Enter or Space to activate
+// Anything clickable: hover and focus highlight, and Enter to activate
 class Pressable extends StatefulWidget {
   const Pressable({
     super.key,

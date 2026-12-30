@@ -1,10 +1,13 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show DefaultCupertinoLocalizations;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import '../service/player-service.dart';
 import 'kit/page.dart';
 import 'kit/theme.dart';
 import 'library_page.dart';
+import 'navigation.dart';
 import 'player_bar.dart';
 import 'queue_view.dart';
 
@@ -39,24 +42,56 @@ class _Shell extends StatefulWidget {
 class _ShellState extends State<_Shell> {
   bool _showQueue = false;
 
+  // Space, arrows to seek, Ctrl+arrows to skip and Ctrl+F to search
+  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+    if (event is KeyUpEvent) return .ignored;
+    final player = PlayerService.instance;
+    final key = event.logicalKey;
+    final ctrl = HardwareKeyboard.instance.isControlPressed;
+    if (ctrl && key == .keyF) {
+      openSearch();
+      return .handled;
+    }
+    final focused = primaryFocus?.context;
+    if (focused?.findAncestorWidgetOfExactType<EditableText>() != null) {
+      return .ignored;
+    }
+    if (key == .space) {
+      if (event is KeyDownEvent) player.playOrPause();
+    } else if (key == .arrowLeft) {
+      ctrl ? player.previous() : player.seekBy(const Duration(seconds: -10));
+    } else if (key == .arrowRight) {
+      ctrl ? player.next() : player.seekBy(const Duration(seconds: 10));
+    } else {
+      return .ignored;
+    }
+    return .handled;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: Row(
-            children: [
-              Expanded(
-                child: Navigator(
-                  onGenerateRoute: (_) => pageRoute<void>(const LibraryPage()),
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: _onKey,
+      child: Column(
+        children: [
+          Expanded(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Navigator(
+                    key: navigatorKey,
+                    onGenerateRoute: (_) =>
+                        pageRoute<void>(const LibraryPage()),
+                  ),
                 ),
-              ),
-              if (_showQueue) const SizedBox(width: 320, child: QueueView()),
-            ],
+                if (_showQueue) const SizedBox(width: 320, child: QueueView()),
+              ],
+            ),
           ),
-        ),
-        PlayerBar(onQueue: () => setState(() => _showQueue = !_showQueue)),
-      ],
+          PlayerBar(onQueue: () => setState(() => _showQueue = !_showQueue)),
+        ],
+      ),
     );
   }
 }

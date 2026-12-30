@@ -10,6 +10,7 @@ import 'kit/list_row.dart';
 import 'kit/page.dart';
 import 'kit/text_input.dart';
 import 'kit/theme.dart';
+import 'navigation.dart';
 
 class AlbumsTab extends StatefulWidget {
   const AlbumsTab({super.key});
@@ -30,6 +31,7 @@ class _AlbumsTabState extends State<AlbumsTab> {
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
           child: TextInput(
             placeholder: 'Search',
+            focusNode: searchFocus,
             onChanged: (value) => setState(() => _query = value),
           ),
         ),
