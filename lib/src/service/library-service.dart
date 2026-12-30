@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/album.dart';
+import '../domain/album_sort.dart';
 import '../domain/track.dart';
 import '../application/library_scanner.dart';
 import 'playlist-service.dart';
@@ -14,18 +15,22 @@ class LibraryService extends ChangeNotifier {
   LibraryService._();
   static final LibraryService instance = LibraryService._();
 
-  static const _folderKey = 'libraryFolder';
+  static const _folderKey = 'libraryFolder', _sortKey = 'albumSort';
 
   final _scanner = LibraryScanner();
   final _prefs = SharedPreferencesAsync();
   String? _root;
-  List<Album> _albums = const [];
+  List<Album> _albums = [];
+  AlbumSort _sort = .artist;
 
   bool get hasFolder => _root != null;
   List<Album> get albums => _albums;
+  AlbumSort get sort => _sort;
 
   // Loads the folder chosen the last time, if it's still there
   Future<void> init() async {
+    final sort = await _prefs.getString(_sortKey);
+    _sort = AlbumSort.values.asNameMap()[sort] ?? _sort;
     final saved = await _prefs.getString(_folderKey);
     if (saved != null) await _open(saved);
   }
@@ -40,7 +45,8 @@ class LibraryService extends ChangeNotifier {
   // Loads albums and playlists. False if the folder cannot be read
   Future<bool> _open(String root) async {
     try {
-      final albums = List<Album>.unmodifiable(await _scanner.scan(root));
+      final albums = await _scanner.scan(root)
+        ..sort(_compare);
       PlaylistService.instance.load(root, albums);
       _albums = albums;
     } on FileSystemException catch (e) {
@@ -50,6 +56,22 @@ class LibraryService extends ChangeNotifier {
     _root = root;
     notifyListeners();
     return true;
+  }
+
+  Future<void> setSort(AlbumSort sort) {
+    _sort = sort;
+    _albums.sort(_compare);
+    return _prefs.setString(_sortKey, sort.name);
+  }
+
+  int _compare(Album a, Album b) {
+    final byArtist = _fold(a.artist).compareTo(_fold(b.artist));
+    final byYear = (a.year ?? 0).compareTo(b.year ?? 0);
+    return switch (_sort) {
+      .artist => byArtist != 0 ? byArtist : byYear,
+      .year => byYear != 0 ? -byYear : byArtist, // Newest first
+      .added => b.added.compareTo(a.added),
+    };
   }
 
   // Albums matching by title or artist, and tracks matching by title

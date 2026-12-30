@@ -78,6 +78,8 @@ class LibraryScanner {
       artist: tagAlbumArtist ?? artist,
       year: year,
       coverPath: coverPath,
+      // The folder date also changes when a cover or a scan is added
+      added: files.first.lastModifiedSync(),
       tracks: tracks,
     );
   }

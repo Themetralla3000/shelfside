@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../domain/album_sort.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
 import 'album_grid.dart';
 import 'album_page.dart';
+import 'kit/button.dart';
 import 'kit/page.dart';
 import 'kit/text_input.dart';
 import 'navigation.dart';
@@ -22,15 +24,34 @@ class _AlbumsTabState extends State<AlbumsTab> {
 
   @override
   Widget build(BuildContext context) {
-    final (albums, tracks) = LibraryService.instance.search(_query);
+    final library = LibraryService.instance;
+    final (albums, tracks) = library.search(_query);
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-          child: TextInput(
-            placeholder: 'Search',
-            focusNode: searchFocus,
-            onChanged: (value) => setState(() => _query = value),
+          child: Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: TextInput(
+                  placeholder: 'Search',
+                  focusNode: searchFocus,
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+              ),
+              AppButton(
+                icon: LucideIcons.arrowUpDown,
+                label: library.sort.label,
+                // Cycles through the sort orders
+                onPressed: () => setState(() {
+                  const sorts = AlbumSort.values;
+                  library.setSort(
+                    sorts[(library.sort.index + 1) % sorts.length],
+                  );
+                }),
+              ),
+            ],
           ),
         ),
         Expanded(
