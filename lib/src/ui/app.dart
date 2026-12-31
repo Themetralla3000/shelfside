@@ -4,12 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../service/player-service.dart';
-import 'bar_disc.dart';
 import 'kit/page.dart';
 import 'kit/theme.dart';
 import 'library_page.dart';
 import 'navigation.dart';
 import 'player_bar.dart';
+import 'player_layer.dart';
 import 'queue_view.dart';
 
 class App extends StatelessWidget {
@@ -41,9 +41,25 @@ class _Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<_Shell> {
+  final _focus = FocusNode();
   bool _showQueue = false;
 
-  // Space, arrows to seek, Ctrl+arrows to skip and Ctrl+F to search
+  @override
+  void initState() {
+    super.initState();
+    // Leaves what it covers, so the shortcuts keep working
+    playerOpen.addListener(_focus.requestFocus);
+  }
+
+  @override
+  void dispose() {
+    playerOpen.removeListener(_focus.requestFocus);
+    _focus.dispose();
+    super.dispose();
+  }
+
+  // Space, arrows to seek, Ctrl+arrows to skip, Ctrl+F to search and Escape to
+  // close the full view
   KeyEventResult _onKey(FocusNode _, KeyEvent event) {
     if (event is KeyUpEvent) return .ignored;
     final player = PlayerService.instance;
@@ -51,6 +67,10 @@ class _ShellState extends State<_Shell> {
     final ctrl = HardwareKeyboard.instance.isControlPressed;
     if (ctrl && key == .keyF) {
       openSearch();
+      return .handled;
+    }
+    if (key == .escape && playerOpen.value) {
+      playerOpen.value = false;
       return .handled;
     }
     final focused = primaryFocus?.context;
@@ -72,38 +92,40 @@ class _ShellState extends State<_Shell> {
   @override
   Widget build(BuildContext context) {
     return Focus(
+      focusNode: _focus,
       autofocus: true, // The shortcuts work before clicking anything
       skipTraversal: true,
       onKeyEvent: _onKey,
       child: Stack(
         children: [
-          Column(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Navigator(
-                        key: navigatorKey,
-                        onGenerateRoute: (_) =>
-                            pageRoute<void>(const LibraryPage()),
+          ValueListenableBuilder(
+            valueListenable: playerOpen,
+            builder: (context, open, child) =>
+                ExcludeFocus(excluding: open, child: child!),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Navigator(
+                          key: navigatorKey,
+                          onGenerateRoute: (_) =>
+                              pageRoute<void>(const LibraryPage()),
+                        ),
                       ),
-                    ),
-                    if (_showQueue)
-                      const SizedBox(width: 320, child: QueueView()),
-                  ],
+                      if (_showQueue)
+                        const SizedBox(width: 320, child: QueueView()),
+                    ],
+                  ),
                 ),
-              ),
-              PlayerBar(
-                onQueue: () => setState(() => _showQueue = !_showQueue),
-              ),
-            ],
+                PlayerBar(
+                  onQueue: () => setState(() => _showQueue = !_showQueue),
+                ),
+              ],
+            ),
           ),
-          const Positioned(
-            left: BarDisc.left,
-            bottom: BarDisc.bottom,
-            child: BarDisc(),
-          ),
+          const Positioned.fill(child: PlayerLayer()),
         ],
       ),
     );

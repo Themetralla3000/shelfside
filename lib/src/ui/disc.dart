@@ -95,12 +95,8 @@ class _DiscState extends State<Disc> {
                     angle: turns * 2 * math.pi,
                     child: child,
                   ),
-                  child: Image.file(
-                    File(image),
-                    // The same at any size, so a disc is only decoded once
-                    cacheWidth: 480,
-                    gaplessPlayback: true,
-                  ),
+                  // At full size for all, so a disc is only decoded once
+                  child: Image.file(File(image), gaplessPlayback: true),
                 ),
         ),
       ),

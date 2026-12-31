@@ -30,14 +30,14 @@ class AppIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     this.color,
-    this.filled = false,
+    this.circle,
     this.onPressed,
   });
 
   final IconData icon;
   final String label; // Shown as a tooltip
   final Color? color;
-  final bool filled; // Inside a circle
+  final double? circle; // Diameter of the filled circle behind it
   final VoidCallback? onPressed;
 
   @override
@@ -67,21 +67,21 @@ class AppIconButton extends StatelessWidget {
       child: Pressable(
         onPressed: onPressed,
         label: label,
-        padding: EdgeInsets.all(filled ? 3 : 10),
-        radius: filled
-            ? const BorderRadius.all(Radius.circular(25))
-            : AppSizes.radius,
-        child: filled
-            ? Container(
-                width: 44,
-                height: 44,
+        padding: EdgeInsets.all(circle == null ? 10 : 3),
+        radius: circle == null
+            ? AppSizes.radius
+            : const BorderRadius.all(Radius.circular(100)),
+        child: circle == null
+            ? Icon(icon, color: color)
+            : Container(
+                width: circle,
+                height: circle,
                 decoration: const BoxDecoration(
                   color: AppColors.text,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(icon, color: AppColors.surface),
-              )
-            : Icon(icon, color: color),
+              ),
       ),
     );
   }

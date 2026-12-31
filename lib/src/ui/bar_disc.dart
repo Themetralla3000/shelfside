@@ -6,10 +6,11 @@ import '../service/library-service.dart';
 import '../service/player-service.dart';
 import 'disc.dart';
 import 'disc_case.dart';
+import 'kit/pressable.dart';
 import 'kit/theme.dart';
 import 'navigation.dart';
 
-// The playing disc, which overhangs the player bar
+// The playing disc, which overhangs the player bar and grows in the full view
 class BarDisc extends StatelessWidget {
   const BarDisc({super.key});
 
@@ -39,21 +40,18 @@ class BarDisc extends StatelessWidget {
                 ),
               ],
             ),
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                // The title next to it does the same for the keyboard
-                excludeFromSemantics: true,
-                onTap: album == null ? null : () => openAlbum(album),
-                child: ClipOval(
-                  child: StreamBuilder(
-                    stream: player.playing,
-                    initialData: player.isPlaying,
-                    builder: (context, snapshot) => Disc(
-                      imagePath: track.discPath,
-                      size: AppSizes.barDisc,
-                      spinning: snapshot.data!,
-                    ),
+            child: Pressable.builder(
+              label: 'Player',
+              radius: const BorderRadius.all(Radius.circular(100)),
+              onPressed: () => playerOpen.value = !playerOpen.value,
+              builder: (_) => ClipOval(
+                child: StreamBuilder(
+                  stream: player.playing,
+                  initialData: player.isPlaying,
+                  builder: (context, snapshot) => Disc(
+                    imagePath: track.discPath,
+                    size: AppSizes.barDisc,
+                    spinning: snapshot.data!,
                   ),
                 ),
               ),
@@ -96,7 +94,7 @@ class _ArrivalState extends State<_Arrival>
     }
     final album = widget.album;
     final from = album == null ? null : DiscCase.keyOf(album).currentState;
-    if (from != null && from.visible) {
+    if (from != null && from.visible && !playerOpen.value) {
       final end = Offset(
         BarDisc.left,
         window.height - BarDisc.bottom - AppSizes.barDisc,

@@ -18,10 +18,10 @@ class Pressable extends StatefulWidget {
     super.key,
     required this.onPressed,
     this.label,
+    this.radius = AppSizes.radius,
     required Widget Function(bool active) this.builder,
   }) : child = null,
-       padding = EdgeInsets.zero,
-       radius = AppSizes.radius;
+       padding = EdgeInsets.zero;
 
   final VoidCallback? onPressed;
   final String? label; // For screen readers, when the child has no text

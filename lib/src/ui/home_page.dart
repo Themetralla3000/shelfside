@@ -138,7 +138,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-// Plays the whole library shuffled. Filled while it's on
+// Plays the whole library shuffled, in the full view. Filled while it's on
 class _RadioButton extends StatelessWidget {
   const _RadioButton();
 
@@ -148,9 +148,13 @@ class _RadioButton extends StatelessWidget {
     return ValueListenableBuilder(
       valueListenable: player.radio,
       builder: (context, on, _) => Pressable.builder(
-        onPressed: () => player.playRadio([
-          for (final album in LibraryService.instance.albums) ...album.tracks,
-        ]),
+        onPressed: () {
+          playerOpen.value = true;
+          if (on) return;
+          player.playRadio([
+            for (final album in LibraryService.instance.albums) ...album.tracks,
+          ]);
+        },
         builder: (active) {
           final color = on ? AppColors.background : AppColors.text;
           return Container(
