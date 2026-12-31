@@ -211,6 +211,11 @@ class _SeekBar extends StatefulWidget {
 class _SeekBarState extends State<_SeekBar> {
   final _player = PlayerService.instance;
 
+  // Every update redraws the window, and the slider moves a few pixels a second
+  late final _position = _player.position.distinct(
+    (a, b) => a.inMilliseconds ~/ 250 == b.inMilliseconds ~/ 250,
+  );
+
   // Slider value while dragging, so playback updates don't move it
   double? _dragging;
 
@@ -227,7 +232,7 @@ class _SeekBarState extends State<_SeekBar> {
       stream: _player.duration,
       initialData: _player.currentDuration,
       builder: (context, durationSnapshot) => StreamBuilder(
-        stream: _player.position,
+        stream: _position,
         initialData: _player.currentPosition,
         builder: (context, positionSnapshot) {
           final duration = durationSnapshot.data!;
