@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'kit/slow_clock.dart';
+
 // A CD that spins under a fixed light. Without an image it's a plain silver one
 class Disc extends StatefulWidget {
   const Disc({
@@ -20,13 +22,13 @@ class Disc extends StatefulWidget {
   State<Disc> createState() => _DiscState();
 }
 
-class _DiscState extends State<Disc> with SingleTickerProviderStateMixin {
+class _DiscState extends State<Disc> {
   static const _fullSpeed = 20 / 60; // Turns per second
 
-  late final _ticker = createTicker(_tick);
+  final _clock = SlowClock.instance;
   final _turns = ValueNotifier(0.0);
   double _speed = 0;
-  Duration _last = Duration.zero;
+  Duration? _last; // Null while stopped
 
   // The plain disc looks the same at any angle
   bool get _shouldSpin =>
@@ -34,21 +36,27 @@ class _DiscState extends State<Disc> with SingleTickerProviderStateMixin {
       widget.imagePath != null &&
       !MediaQuery.disableAnimationsOf(context);
 
-  void _tick(Duration elapsed) {
-    final dt = (elapsed - _last).inMicroseconds / 1e6;
-    _last = elapsed;
+  void _tick() {
+    final now = _clock.now;
+    final dt = (now - _last!).inMicroseconds / 1e6;
+    _last = now;
     final target = _shouldSpin ? _fullSpeed : 0.0;
     // Spins up fast, slows down with more inertia
     _speed +=
         (target - _speed) * (1 - math.exp(-dt / (_shouldSpin ? 0.5 : 0.9)));
     _turns.value = (_turns.value + _speed * dt) % 1;
-    if (!_shouldSpin && _speed < 0.002) _ticker.stop();
+    if (!_shouldSpin && _speed < 0.002) _stop();
   }
 
   void _wake() {
-    if (!_shouldSpin || _ticker.isActive) return;
-    _last = Duration.zero;
-    _ticker.start();
+    if (!_shouldSpin || _last != null) return;
+    _last = _clock.now;
+    _clock.addListener(_tick);
+  }
+
+  void _stop() {
+    _last = null;
+    _clock.removeListener(_tick);
   }
 
   @override
@@ -65,7 +73,7 @@ class _DiscState extends State<Disc> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
-    _ticker.dispose();
+    _stop();
     _turns.dispose();
     super.dispose();
   }
@@ -85,7 +93,6 @@ class _DiscState extends State<Disc> with SingleTickerProviderStateMixin {
                   valueListenable: _turns,
                   builder: (context, turns, child) => Transform.rotate(
                     angle: turns * 2 * math.pi,
-                    filterQuality: .medium,
                     child: child,
                   ),
                   child: Image.file(
