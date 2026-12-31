@@ -97,9 +97,8 @@ class _DiscState extends State<Disc> {
                   ),
                   child: Image.file(
                     File(image),
-                    cacheWidth:
-                        (widget.size * MediaQuery.devicePixelRatioOf(context))
-                            .round(),
+                    // The same at any size, so a disc is only decoded once
+                    cacheWidth: 480,
                     gaplessPlayback: true,
                   ),
                 ),

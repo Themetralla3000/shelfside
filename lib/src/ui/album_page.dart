@@ -6,7 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../domain/album.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
-import 'disc.dart';
+import 'disc_case.dart';
 import 'kit/button.dart';
 import 'kit/page.dart';
 import 'kit/pressable.dart';
@@ -66,7 +66,8 @@ class AlbumPage extends StatelessWidget {
                   crossAxisAlignment: .start,
                   spacing: 20,
                   children: [
-                    _Case(
+                    DiscCase(
+                      key: DiscCase.keyOf(album),
                       album: album,
                       // While it plays, the disc is in the player bar
                       empty:
@@ -104,7 +105,7 @@ class _Heading extends StatelessWidget {
     final player = PlayerService.instance;
     final length = album.tracks.fold(Duration.zero, (d, t) => d + t.duration);
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: _Case.size),
+      constraints: const BoxConstraints(minHeight: DiscCase.size),
       child: Column(
         mainAxisAlignment: .end,
         crossAxisAlignment: .start,
@@ -144,71 +145,6 @@ class _Heading extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-// The cover with the disc peeking out, a bit more on hover. Plays the album
-class _Case extends StatelessWidget {
-  const _Case({required this.album, required this.empty});
-
-  static const size = 240.0;
-
-  final Album album;
-  final bool empty;
-
-  @override
-  Widget build(BuildContext context) {
-    final cover = album.coverPath;
-    return Pressable.builder(
-      label: 'Play',
-      onPressed: () => PlayerService.instance.playTracks(album.tracks),
-      builder: (active) => SizedBox(
-        width: 310,
-        height: size,
-        child: Stack(
-          clipBehavior: .none,
-          children: [
-            Positioned(
-              left: 84,
-              top: 7,
-              child: AnimatedSlide(
-                offset: Offset(active ? 0.12 : 0, 0),
-                duration: const Duration(milliseconds: 260),
-                curve: const Cubic(0.2, 0.7, 0.2, 1),
-                child: AnimatedOpacity(
-                  opacity: empty ? 0 : 1,
-                  duration: const Duration(milliseconds: 200),
-                  child: Disc(
-                    imagePath: album.tracks.first.discPath,
-                    size: 226,
-                    spinning: false,
-                  ),
-                ),
-              ),
-            ),
-            Container(
-              width: size,
-              height: size,
-              clipBehavior: .antiAlias,
-              decoration: BoxDecoration(
-                color: AppColors.of(context).surface,
-                borderRadius: AppSizes.radius,
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x66000000),
-                    offset: Offset(3, 0),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: cover == null
-                  ? const Icon(LucideIcons.disc3, size: 96)
-                  : Image.file(File(cover), cacheWidth: 480, fit: .cover),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:path/path.dart' as p;
 
 import '../domain/loop_mode.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
-import 'disc.dart';
 import 'format.dart';
 import 'kit/button.dart';
 import 'kit/pressable.dart';
@@ -132,71 +130,6 @@ class PlayerBar extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-// The playing disc, which overhangs the bar and falls into place when it changes
-class BarDisc extends StatelessWidget {
-  const BarDisc({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final player = PlayerService.instance;
-    return StreamBuilder(
-      stream: player.currentTrack,
-      initialData: player.current,
-      builder: (context, snapshot) {
-        final track = snapshot.data;
-        if (track == null) return const SizedBox.shrink();
-        final album = LibraryService.instance.albumOf(track);
-        return TweenAnimationBuilder(
-          key: ValueKey(p.dirname(track.path)),
-          tween: Tween(begin: 1.0, end: 0.0),
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 420),
-          curve: const Cubic(0.2, 0.8, 0.3, 1),
-          builder: (context, height, child) => Transform.translate(
-            offset: Offset(0, -70 * height),
-            child: Transform.scale(
-              scale: 1 + 0.06 * height,
-              child: Opacity(opacity: 1 - height, child: child),
-            ),
-          ),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Color(0x73000000),
-                  offset: Offset(0, 5),
-                  blurRadius: 16,
-                ),
-              ],
-            ),
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                // The title next to it does the same for the keyboard
-                excludeFromSemantics: true,
-                onTap: album == null ? null : () => openAlbum(album),
-                child: ClipOval(
-                  child: StreamBuilder(
-                    stream: player.playing,
-                    initialData: player.isPlaying,
-                    builder: (context, snapshot) => Disc(
-                      imagePath: track.discPath,
-                      size: AppSizes.barDisc,
-                      spinning: snapshot.data!,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../service/player-service.dart';
+import 'bar_disc.dart';
 import 'cover_theme.dart';
 import 'kit/page.dart';
 import 'kit/theme.dart';
@@ -101,7 +102,11 @@ class _ShellState extends State<_Shell> {
               ),
             ],
           ),
-          const Positioned(left: 20, bottom: 8, child: BarDisc()),
+          const Positioned(
+            left: BarDisc.left,
+            bottom: BarDisc.bottom,
+            child: BarDisc(),
+          ),
         ],
       ),
     );
