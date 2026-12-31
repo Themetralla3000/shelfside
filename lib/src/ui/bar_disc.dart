@@ -83,10 +83,7 @@ class _ArrivalState extends State<_Arrival>
 
   // Relative to the place in the bar. Null when it doesn't come from a case
   Offset? _start;
-  late double _caseEdge;
-
-  // The part of the animation spent getting out of the case
-  static const _out = 0.4;
+  late Rect _cover;
 
   @override
   void didChangeDependencies() {
@@ -105,9 +102,9 @@ class _ArrivalState extends State<_Arrival>
         window.height - BarDisc.bottom - AppSizes.barDisc,
       );
       _start = from.discPosition - end;
-      _caseEdge = from.position.dx + AppSizes.cover - end.dx;
+      _cover = (from.position - end) & const Size.square(AppSizes.cover);
     }
-    _animation.duration = Duration(milliseconds: _start == null ? 420 : 950);
+    _animation.duration = Duration(milliseconds: _start == null ? 420 : 800);
     _animation.forward();
   }
 
@@ -139,25 +136,22 @@ class _ArrivalState extends State<_Arrival>
     );
   }
 
+  // Out to the right and down to the bar, in a single curve
   Widget _fly(Offset start, Widget child) {
-    double part(double from, double to, Curve curve) =>
-        Interval(from, to, curve: curve).transform(_animation.value);
-    final out = part(0, _out, Curves.easeInOut);
-    final outside = _caseEdge + 8;
-    final x = start.dx + (outside - start.dx) * out;
+    final t = Curves.easeInOut.transform(_animation.value), u = 1 - t;
+    final out = start.translate(230, 0);
+    final down = Offset(start.dx + 90, start.dy * 0.3);
     const bigger = DiscCase.discSize / AppSizes.barDisc;
-    // Goes down faster than to the left, so it draws a curve
-    return ClipRect(
-      // Behind the cover until it's out
-      clipper: _RightOf(out < 1 ? _caseEdge : double.negativeInfinity),
+    return ClipPath(
+      clipper: _Behind(_cover),
       child: Transform.translate(
-        offset: Offset(
-          x * (1 - part(_out, 1, Curves.easeInOutCubic)),
-          start.dy * (1 - part(_out, 1, Curves.easeInOut)),
-        ),
+        offset:
+            start * (u * u * u) +
+            out * (3 * u * u * t) +
+            down * (3 * u * t * t),
         child: Transform.scale(
           alignment: .topLeft,
-          scale: bigger + (1 - bigger) * part(_out, 1, Curves.easeInOut),
+          scale: bigger + (1 - bigger) * t,
           child: child,
         ),
       ),
@@ -165,16 +159,18 @@ class _ArrivalState extends State<_Arrival>
   }
 }
 
-class _RightOf extends CustomClipper<Rect> {
-  const _RightOf(this.edge);
+// Leaves out what the cover hides
+class _Behind extends CustomClipper<Path> {
+  const _Behind(this.cover);
 
-  final double edge;
-
-  @override
-  Rect getClip(Size size) => edge.isFinite
-      ? Rect.fromLTRB(edge, -1e4, 1e4, 1e4)
-      : const Rect.fromLTRB(-1e4, -1e4, 1e4, 1e4);
+  final Rect cover;
 
   @override
-  bool shouldReclip(_RightOf oldClipper) => edge != oldClipper.edge;
+  Path getClip(Size size) => Path()
+    ..fillType = .evenOdd
+    ..addRect(const Rect.fromLTRB(-1e4, -1e4, 1e4, 1e4))
+    ..addRect(cover);
+
+  @override
+  bool shouldReclip(_Behind oldClipper) => cover != oldClipper.cover;
 }
