@@ -27,7 +27,7 @@ void openSearch() {
   _goHome();
   homeTab.value = 0;
   // The search field cannot get the focus until its tab is visible
-  WidgetsBinding.instance.addPostFrameCallback(
-    (_) => searchFocus.requestFocus(),
-  );
+  WidgetsBinding.instance
+    ..addPostFrameCallback((_) => searchFocus.requestFocus())
+    ..ensureVisualUpdate(); // There may be no frame coming
 }
