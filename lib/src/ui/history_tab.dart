@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../service/history-service.dart';
 import '../service/player-service.dart';
-import 'album_grid.dart';
 import 'kit/theme.dart';
-import 'navigation.dart';
+import 'tile_grid.dart';
 import 'track_row.dart';
 
 class HistoryTab extends StatelessWidget {
@@ -44,7 +43,9 @@ class HistoryTab extends StatelessWidget {
               ),
             ),
             const _Heading('Not played in a while'),
-            AlbumGrid(albums: history.forgotten, onTap: openAlbum),
+            TileGrid(
+              tiles: [for (final album in history.forgotten) AlbumTile(album)],
+            ),
             const SliverPadding(
               padding: EdgeInsets.only(bottom: AppSizes.overhang),
             ),

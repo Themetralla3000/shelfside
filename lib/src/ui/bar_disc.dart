@@ -105,7 +105,7 @@ class _ArrivalState extends State<_Arrival>
         window.height - BarDisc.bottom - AppSizes.barDisc,
       );
       _start = from.discPosition - end;
-      _caseEdge = from.position.dx + DiscCase.size - end.dx;
+      _caseEdge = from.position.dx + AppSizes.cover - end.dx;
     }
     _animation.duration = Duration(milliseconds: _start == null ? 420 : 950);
     _animation.forward();

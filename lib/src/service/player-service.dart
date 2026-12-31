@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart' hide Track;
 import 'package:audio/src/domain/loop_mode.dart';
 import 'package:audio/src/domain/track.dart';
@@ -31,6 +32,9 @@ class PlayerService {
   Duration get currentDuration => _player.state.duration;
   Track? get current => _toTrack(_player.state.playlist);
 
+  // Whether the queue was started by [playRadio]
+  final radio = ValueNotifier(false);
+
   Future<void> play() => _player.play();
   Future<void> pause() => _player.pause();
   Future<void> playOrPause() => _player.playOrPause();
@@ -60,9 +64,15 @@ class PlayerService {
     int index = 0,
     bool shuffle = false,
   }) async {
+    radio.value = false;
     final medias = tracks.map(_toMedia).toList();
     if (shuffle) medias.shuffle();
     await _player.open(Playlist(medias, index: index));
+  }
+
+  Future<void> playRadio(List<Track> tracks) async {
+    await playTracks(tracks, shuffle: true);
+    radio.value = true;
   }
 
   // Loads the queue paused at [position]

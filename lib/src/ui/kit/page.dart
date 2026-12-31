@@ -13,15 +13,9 @@ Route<T> pageRoute<T>(Widget page) => PageRouteBuilder<T>(
 
 // A page with a back button on top
 class SubPage extends StatelessWidget {
-  const SubPage({
-    super.key,
-    this.title = '',
-    this.actions = const [],
-    required this.child,
-  });
+  const SubPage({super.key, this.title = '', required this.child});
 
   final String title;
-  final List<Widget> actions;
   final Widget child;
 
   @override
@@ -46,7 +40,6 @@ class SubPage extends StatelessWidget {
                   style: AppText.heading,
                 ),
               ),
-              ...actions,
             ],
           ),
         ),

@@ -13,7 +13,7 @@ import 'kit/theme.dart';
 class DiscCase extends StatefulWidget {
   const DiscCase({super.key, required this.album, required this.empty});
 
-  static const size = 240.0, discSize = 226.0;
+  static const discSize = 226.0;
 
   // To find the case the playing disc comes from
   static GlobalKey<DiscCaseState> keyOf(Album album) => GlobalObjectKey(album);
@@ -46,7 +46,7 @@ class DiscCaseState extends State<DiscCase> {
       onPressed: () => PlayerService.instance.playTracks(album.tracks),
       builder: (active) => SizedBox(
         width: 310,
-        height: DiscCase.size,
+        height: AppSizes.cover,
         child: Stack(
           clipBehavior: .none,
           children: [
@@ -71,8 +71,8 @@ class DiscCaseState extends State<DiscCase> {
               ),
             ),
             Container(
-              width: DiscCase.size,
-              height: DiscCase.size,
+              width: AppSizes.cover,
+              height: AppSizes.cover,
               clipBehavior: .antiAlias,
               decoration: const BoxDecoration(
                 color: AppColors.surface,

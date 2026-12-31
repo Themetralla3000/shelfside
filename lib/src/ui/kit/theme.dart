@@ -35,6 +35,7 @@ abstract final class AppText {
 abstract final class AppSizes {
   static const radius = BorderRadius.all(Radius.circular(2));
   static const icon = 20.0;
+  static const cover = 240.0; // On the page of an album or playlist
   static const bar = 72.0;
   static const barDisc = 132.0;
   // What the disc covers above the bar. Lists leave this room at their end

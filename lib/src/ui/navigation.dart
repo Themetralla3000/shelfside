@@ -4,22 +4,26 @@ import '../domain/album.dart';
 import 'album_page.dart';
 import 'kit/page.dart';
 
-// State shared with the shortcuts and the player bar, which are outside the pages
+// Shared with the shortcuts and the player bar, which are outside the pages
 final navigatorKey = GlobalKey<NavigatorState>();
-final homeTab = ValueNotifier(0);
 final searchFocus = FocusNode();
+Route<void>? _albumRoute;
 
-void _goHome() => navigatorKey.currentState?.popUntil((route) => route.isFirst);
-
+// Over the current page, but only one at a time as they have global keys
 void openAlbum(Album album) {
-  _goHome();
-  navigatorKey.currentState?.push(pageRoute<void>(AlbumPage(album: album)));
+  final navigator = navigatorKey.currentState!;
+  final open = _albumRoute;
+  if (open != null && open.isActive) {
+    navigator
+      ..popUntil((route) => route == open)
+      ..pop();
+  }
+  navigator.push(_albumRoute = pageRoute<void>(AlbumPage(album: album)));
 }
 
 void openSearch() {
-  _goHome();
-  homeTab.value = 0;
-  // The search field cannot get the focus until its tab is visible
+  navigatorKey.currentState?.popUntil((route) => route.isFirst);
+  // The search field cannot get the focus until the home page is visible
   WidgetsBinding.instance
     ..addPostFrameCallback((_) => searchFocus.requestFocus())
     ..ensureVisualUpdate(); // There may be no frame coming

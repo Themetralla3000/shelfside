@@ -9,7 +9,7 @@ import 'kit/list_row.dart';
 import 'kit/theme.dart';
 import 'playlist_dialogs.dart';
 
-// A track with its duration, and on hover the actions to queue it
+// A track with its duration. The actions show on hover, by default to queue it
 class TrackRow extends StatefulWidget {
   const TrackRow({
     super.key,
@@ -17,6 +17,8 @@ class TrackRow extends StatefulWidget {
     required this.leading,
     this.subtitle,
     this.selected = false,
+    this.divider = false,
+    this.actions,
     required this.onTap,
   });
 
@@ -24,6 +26,8 @@ class TrackRow extends StatefulWidget {
   final Widget leading;
   final String? subtitle;
   final bool selected;
+  final bool divider; // A line above
+  final List<Widget>? actions;
   final VoidCallback onTap;
 
   @override
@@ -44,50 +48,59 @@ class _TrackRowState extends State<TrackRow> {
         canRequestFocus: false,
         skipTraversal: true,
         onFocusChange: (v) => setState(() => _focused = v),
-        child: ListRow(
-          leading: widget.leading,
-          title: track.title,
-          subtitle: widget.subtitle,
-          selected: widget.selected,
-          trailing: Row(
-            mainAxisSize: .min,
-            children: [
-              AnimatedOpacity(
-                opacity: _hovered || _focused ? 1 : 0,
-                duration: const Duration(milliseconds: 120),
-                alwaysIncludeSemantics: true,
-                child: Row(
-                  children: [
-                    AppIconButton(
-                      icon: LucideIcons.listStart,
-                      label: 'Play next',
-                      onPressed: () => queue.playNext(track),
-                    ),
-                    AppIconButton(
-                      icon: LucideIcons.listEnd,
-                      label: 'Add to queue',
-                      onPressed: () => queue.append(track),
-                    ),
-                    AppIconButton(
-                      icon: LucideIcons.listPlus,
-                      label: 'Add to playlist',
-                      onPressed: () => showAddToPlaylist(context, track),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 40),
-                child: Text(
-                  formatDuration(track.duration),
-                  textAlign: .right,
-                  style: AppText.small,
-                ),
-              ),
-            ],
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: widget.divider
+                ? const Border(top: BorderSide(color: AppColors.highlight))
+                : null,
           ),
-          onTap: widget.onTap,
+          child: ListRow(
+            leading: widget.leading,
+            title: track.title,
+            subtitle: widget.subtitle,
+            selected: widget.selected,
+            trailing: Row(
+              mainAxisSize: .min,
+              children: [
+                AnimatedOpacity(
+                  opacity: _hovered || _focused ? 1 : 0,
+                  duration: const Duration(milliseconds: 120),
+                  alwaysIncludeSemantics: true,
+                  child: Row(
+                    children:
+                        widget.actions ??
+                        [
+                          AppIconButton(
+                            icon: LucideIcons.listStart,
+                            label: 'Play next',
+                            onPressed: () => queue.playNext(track),
+                          ),
+                          AppIconButton(
+                            icon: LucideIcons.listEnd,
+                            label: 'Add to queue',
+                            onPressed: () => queue.append(track),
+                          ),
+                          AppIconButton(
+                            icon: LucideIcons.listPlus,
+                            label: 'Add to playlist',
+                            onPressed: () => showAddToPlaylist(context, track),
+                          ),
+                        ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 40),
+                  child: Text(
+                    formatDuration(track.duration),
+                    textAlign: .right,
+                    style: AppText.small,
+                  ),
+                ),
+              ],
+            ),
+            onTap: widget.onTap,
+          ),
         ),
       ),
     );
