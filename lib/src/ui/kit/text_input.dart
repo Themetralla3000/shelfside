@@ -25,7 +25,7 @@ class TextInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return CupertinoTextField(
       placeholder: placeholder,
-      placeholderStyle: TextStyle(color: AppColors.of(context).muted),
+      placeholderStyle: const TextStyle(color: AppColors.muted),
       focusNode: focusNode,
       autofocus: autofocus,
       onChanged: onChanged,
@@ -34,7 +34,7 @@ class TextInput extends StatelessWidget {
       cursorColor: AppColors.text,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: color ?? AppColors.of(context).highlight,
+        color: color ?? AppColors.highlight,
         borderRadius: AppSizes.radius,
       ),
     );

@@ -40,19 +40,14 @@ class AlbumPage extends StatelessWidget {
                       decoration: BoxDecoration(
                         border: i == 0
                             ? null
-                            : Border(
-                                top: BorderSide(
-                                  color: AppColors.of(context).highlight,
-                                ),
+                            : const Border(
+                                top: BorderSide(color: AppColors.highlight),
                               ),
                       ),
                       child: TrackRow(
                         track: track,
                         selected: track.path == current?.path,
-                        leading: Text(
-                          '${track.number}',
-                          style: AppText.small(context),
-                        ),
+                        leading: Text('${track.number}', style: AppText.small),
                         onTap: () => player.playTracks(album.tracks, index: i),
                       ),
                     ),
@@ -124,7 +119,7 @@ class _Heading extends StatelessWidget {
                 '${album.tracks.length} tracks',
                 '${(length.inSeconds / 60).round()} min',
               ].join(' · '),
-              style: TextStyle(color: AppColors.of(context).muted),
+              style: const TextStyle(color: AppColors.muted),
             ),
           ),
           const SizedBox(height: 16),
@@ -188,8 +183,9 @@ class _Scan extends StatelessWidget {
           ),
           Text(
             label,
-            style: AppText.small(context)
-                .copyWith(color: active ? AppColors.text : null),
+            style: AppText.small.copyWith(
+              color: active ? AppColors.text : null,
+            ),
           ),
         ],
       ),

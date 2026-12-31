@@ -50,7 +50,7 @@ class ListRow extends StatelessWidget {
                     subtitle!,
                     maxLines: 1,
                     overflow: .ellipsis,
-                    style: AppText.small(context),
+                    style: AppText.small,
                   ),
               ],
             ),

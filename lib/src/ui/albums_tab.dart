@@ -36,7 +36,7 @@ class _AlbumsTabState extends State<AlbumsTab> {
                 width: 280,
                 child: TextInput(
                   placeholder: 'Search',
-                  color: AppColors.of(context).surface,
+                  color: AppColors.surface,
                   focusNode: searchFocus,
                   onChanged: (value) => setState(() => _query = value),
                 ),

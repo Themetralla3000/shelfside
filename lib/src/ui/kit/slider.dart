@@ -45,7 +45,7 @@ class AppSlider extends StatelessWidget {
                 child: Center(
                   child: Container(
                     height: 4,
-                    color: AppColors.of(context).highlight,
+                    color: AppColors.highlight,
                     alignment: Alignment.centerLeft,
                     child: FractionallySizedBox(
                       widthFactor: fraction,

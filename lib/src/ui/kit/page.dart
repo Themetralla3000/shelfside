@@ -8,7 +8,7 @@ Route<T> pageRoute<T>(Widget page) => PageRouteBuilder<T>(
   transitionDuration: Duration.zero,
   reverseTransitionDuration: Duration.zero,
   pageBuilder: (context, _, _) =>
-      ColoredBox(color: AppColors.of(context).background, child: page),
+      ColoredBox(color: AppColors.background, child: page),
 );
 
 // A page with a back button on top

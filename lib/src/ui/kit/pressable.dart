@@ -61,7 +61,7 @@ class _PressableState extends State<Pressable> {
             padding: widget.padding,
             decoration: BoxDecoration(
               color: enabled && _hovered && widget.builder == null
-                  ? AppColors.of(context).highlight
+                  ? AppColors.highlight
                   : null,
               borderRadius: widget.radius,
             ),

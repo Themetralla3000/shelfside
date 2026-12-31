@@ -82,7 +82,7 @@ class _TrackRowState extends State<TrackRow> {
                 child: Text(
                   formatDuration(track.duration),
                   textAlign: .right,
-                  style: AppText.small(context),
+                  style: AppText.small,
                 ),
               ),
             ],

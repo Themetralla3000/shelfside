@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 
 import '../service/player-service.dart';
 import 'bar_disc.dart';
-import 'cover_theme.dart';
 import 'kit/page.dart';
 import 'kit/theme.dart';
 import 'library_page.dart';
@@ -20,15 +19,13 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return WidgetsApp(
       debugShowCheckedModeBanner: false,
-      color: AppColors.neutral.background,
+      color: AppColors.background,
       textStyle: AppText.body,
       // Needed by the text field menu
       localizationsDelegates: const [DefaultCupertinoLocalizations.delegate],
-      builder: (context, child) => CoverTheme(
-        child: IconTheme(
-          data: const IconThemeData(color: AppColors.text, size: AppSizes.icon),
-          child: child!,
-        ),
+      builder: (context, child) => IconTheme(
+        data: const IconThemeData(color: AppColors.text, size: AppSizes.icon),
+        child: child!,
       ),
       onGenerateRoute: (_) => pageRoute<void>(const _Shell()),
     );

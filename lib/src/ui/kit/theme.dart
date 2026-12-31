@@ -1,45 +1,13 @@
 import 'package:flutter/widgets.dart';
 
 // Every color, text style and size of the app
-class AppColors {
-  const AppColors({
-    required this.background,
-    required this.surface,
-    required this.highlight,
-    required this.muted,
-  });
-
+abstract final class AppColors {
+  static const background = Color(0xFF17181A);
+  static const surface = Color(0xFF232427);
+  static const highlight = Color(0xFF34363A);
   static const text = Color(0xFFF2F2F0);
+  static const muted = Color(0xFFB4B5B8);
   static const barrier = Color(0x99000000);
-
-  // Without a cover to take the colors from
-  static const neutral = AppColors(
-    background: Color(0xFF17181A),
-    surface: Color(0xFF232427),
-    highlight: Color(0xFF34363A),
-    muted: Color(0xFFB4B5B8),
-  );
-
-  final Color background, surface, highlight, muted;
-
-  static AppColors of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppTheme>()!.colors;
-
-  static AppColors lerp(AppColors a, AppColors b, double t) => AppColors(
-    background: Color.lerp(a.background, b.background, t)!,
-    surface: Color.lerp(a.surface, b.surface, t)!,
-    highlight: Color.lerp(a.highlight, b.highlight, t)!,
-    muted: Color.lerp(a.muted, b.muted, t)!,
-  );
-}
-
-class AppTheme extends InheritedWidget {
-  const AppTheme({super.key, required this.colors, required super.child});
-
-  final AppColors colors;
-
-  @override
-  bool updateShouldNotify(AppTheme oldWidget) => colors != oldWidget.colors;
 }
 
 abstract final class AppText {
@@ -57,10 +25,10 @@ abstract final class AppText {
     fontWeight: FontWeight.w700,
   );
 
-  static TextStyle small(BuildContext context) => TextStyle(
-    color: AppColors.of(context).muted,
+  static const small = TextStyle(
+    color: AppColors.muted,
     fontSize: 13,
-    fontFeatures: const [FontFeature.tabularFigures()],
+    fontFeatures: [FontFeature.tabularFigures()],
   );
 }
 

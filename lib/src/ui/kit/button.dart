@@ -57,11 +57,11 @@ class AppIconButton extends StatelessWidget {
         opacity: animation,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: AppColors.of(context).highlight,
+          decoration: const BoxDecoration(
+            color: AppColors.highlight,
             borderRadius: AppSizes.radius,
           ),
-          child: Text(label, style: AppText.small(context)),
+          child: Text(label, style: AppText.small),
         ),
       ),
       child: Pressable(
@@ -79,7 +79,7 @@ class AppIconButton extends StatelessWidget {
                   color: AppColors.text,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, color: AppColors.of(context).surface),
+                child: Icon(icon, color: AppColors.surface),
               )
             : Icon(icon, color: color),
       ),

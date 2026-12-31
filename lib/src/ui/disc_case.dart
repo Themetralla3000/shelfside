@@ -74,10 +74,10 @@ class DiscCaseState extends State<DiscCase> {
               width: DiscCase.size,
               height: DiscCase.size,
               clipBehavior: .antiAlias,
-              decoration: BoxDecoration(
-                color: AppColors.of(context).surface,
+              decoration: const BoxDecoration(
+                color: AppColors.surface,
                 borderRadius: AppSizes.radius,
-                boxShadow: const [
+                boxShadow: [
                   BoxShadow(
                     color: Color(0x66000000),
                     offset: Offset(3, 0),

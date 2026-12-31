@@ -64,7 +64,7 @@ class _AlbumTile extends StatelessWidget {
             album.artist,
             maxLines: 1,
             overflow: .ellipsis,
-            style: AppText.small(context),
+            style: AppText.small,
           ),
         ],
       ),
