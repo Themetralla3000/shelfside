@@ -16,6 +16,24 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
   gtk_widget_show(gtk_widget_get_toplevel(GTK_WIDGET(view)));
 }
 
+// Flutter doesn't notice that the window is minimized on Wayland, where GTK
+// reports it as obscured, and keeps drawing. When hidden it stops.
+static gboolean visibility_cb(GtkWidget* window, GdkEventVisibility* event,
+                              FlView* view) {
+  const gchar* state = "AppLifecycleState.inactive";
+  if (event->state == GDK_VISIBILITY_FULLY_OBSCURED) {
+    state = "AppLifecycleState.hidden";
+  } else if (gdk_window_get_state(gtk_widget_get_window(window)) &
+             GDK_WINDOW_STATE_FOCUSED) {
+    state = "AppLifecycleState.resumed";
+  }
+  g_autoptr(GBytes) message = g_bytes_new(state, strlen(state));
+  fl_binary_messenger_send_on_channel(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "flutter/lifecycle", message, nullptr, nullptr, nullptr);
+  return FALSE;
+}
+
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
@@ -55,6 +73,10 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_realize(GTK_WIDGET(view));
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
+
+  gtk_widget_add_events(GTK_WIDGET(window), GDK_VISIBILITY_NOTIFY_MASK);
+  g_signal_connect_object(window, "visibility-notify-event",
+                          G_CALLBACK(visibility_cb), view, static_cast<GConnectFlags>(0));
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
