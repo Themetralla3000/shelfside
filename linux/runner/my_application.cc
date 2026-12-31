@@ -20,8 +20,13 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 // reports it as obscured, and keeps drawing. When hidden it stops.
 static gboolean visibility_cb(GtkWidget* window, GdkEventVisibility* event,
                               FlView* view) {
+  static gboolean hidden = FALSE;
+  const gboolean was_hidden = hidden;
+  hidden = event->state == GDK_VISIBILITY_FULLY_OBSCURED;
+  if (hidden == was_hidden) return FALSE;
+
   const gchar* state = "AppLifecycleState.inactive";
-  if (event->state == GDK_VISIBILITY_FULLY_OBSCURED) {
+  if (hidden) {
     state = "AppLifecycleState.hidden";
   } else if (gdk_window_get_state(gtk_widget_get_window(window)) &
              GDK_WINDOW_STATE_FOCUSED) {
