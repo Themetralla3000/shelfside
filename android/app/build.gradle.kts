@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.audio"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // Needed by permission_handler
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
