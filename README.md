@@ -52,7 +52,7 @@ don't have the pictures, it downloads them.
 - Three styles for the full player: the disc, the open case or a still cover
 - Playlists saved as `.m3u8`, a queue you can reorder, and a radio button that
   shuffles everything
-- Controls from the system and media keys
+- Controls from the system and media keys, on Linux and Android
 - Remembers the queue and the position between starts
 
 ## Artwork

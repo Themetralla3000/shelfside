@@ -59,6 +59,8 @@ jobs:
               ;;
             windows)
               flutter build windows --release
+              # Not every Windows has them
+              cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll build/windows/x64/runner/Release/
               (cd build/windows/x64/runner/Release && 7z a "$GITHUB_WORKSPACE/out/windows-x64.zip" .)
               ;;
             android)
@@ -66,6 +68,24 @@ jobs:
               cp build/app/outputs/flutter-apk/app-release.apk out/android.apk
               ;;
           esac
+      - name: Check that it opens on Windows
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: |
+          $app = Start-Process build/windows/x64/runner/Release/shelfside.exe -PassThru
+          Start-Sleep 15
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+          $image.Save("$PWD/screen.png")
+          if ($app.HasExited) { throw "It closed with code $($app.ExitCode)" }
+          Stop-Process $app
+      - uses: actions/upload-artifact@v4
+        if: matrix.target == 'windows'
+        with:
+          name: screen
+          path: screen.png
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
@@ -79,6 +99,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: out
+          pattern: '{linux,windows,android}'
           merge-multiple: true
       - run: gh release create "$GITHUB_REF_NAME" out/* --draft --generate-notes --repo "$GITHUB_REPOSITORY"
         env:
