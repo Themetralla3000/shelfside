@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "audio" "\0"
+            VALUE "CompanyName", "arnauencina.com" "\0"
+            VALUE "FileDescription", "Shelfside" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "audio" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "audio.exe" "\0"
-            VALUE "ProductName", "audio" "\0"
+            VALUE "InternalName", "shelfside" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 arnauencina.com. All rights reserved." "\0"
+            VALUE "OriginalFilename", "shelfside.exe" "\0"
+            VALUE "ProductName", "Shelfside" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -1,4 +1,4 @@
-package com.example.audio
+package com.arnauencina.shelfside
 
 import com.ryanheise.audioservice.AudioServiceActivity
 

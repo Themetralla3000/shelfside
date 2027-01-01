@@ -1,11 +1,11 @@
 {
-    "name": "audio",
-    "short_name": "audio",
+    "name": "Shelfside",
+    "short_name": "Shelfside",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "A music player",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

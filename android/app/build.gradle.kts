@@ -12,7 +12,7 @@ val key = Properties().apply {
 }
 
 android {
-    namespace = "com.example.audio"
+    namespace = "com.arnauencina.shelfside"
     compileSdk = 37 // Needed by permission_handler
     ndkVersion = flutter.ndkVersion
 
@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.audio"
+        applicationId = "com.arnauencina.shelfside"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

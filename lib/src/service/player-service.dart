@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:media_kit/media_kit.dart' hide Track;
-import 'package:audio/src/domain/loop_mode.dart';
-import 'package:audio/src/domain/track.dart';
+import 'package:shelfside/src/domain/loop_mode.dart';
+import 'package:shelfside/src/domain/track.dart';
 
 class PlayerService {
   PlayerService._();

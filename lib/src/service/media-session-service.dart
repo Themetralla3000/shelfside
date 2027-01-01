@@ -25,8 +25,9 @@ class MediaSessionService extends BaseAudioHandler {
       await AudioService.init(
         builder: MediaSessionService._,
         config: const AudioServiceConfig(
-          androidNotificationChannelId: 'audio',
-          androidNotificationChannelName: 'Audio',
+          androidNotificationChannelId: 'shelfside',
+          androidNotificationChannelName: 'Shelfside',
+          androidNotificationIcon: 'drawable/ic_notification',
         ),
       );
     } catch (e) {

@@ -1,4 +1,4 @@
-# CD Player
+# Shelfside CD Player
 
 A music player that treats albums like the objects they were. It plays the
 files you already have, and each album keeps its cover, its back, its booklet
@@ -28,8 +28,9 @@ and a disc that spins while it plays.
 
 Download it from the [latest release](../../releases/latest):
 
-- **Linux**: extract the archive and run `audio`. It needs GTK 3 and libmpv.
-- **Windows**: extract the archive and run `audio.exe`. The app is not signed,
+- **Linux**: extract the archive and run `shelfside`, or `install.sh` to add it
+  to your applications menu. It needs GTK 3 and libmpv.
+- **Windows**: extract the archive and run `shelfside.exe`. The app is not signed,
   so Windows warns about it the first time.
 - **Android**: install the APK. It asks for access to all files, because it
   reads the covers and saves the playlists next to the music. SD cards are not

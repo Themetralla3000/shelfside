@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 final _client = HttpClient()
-  ..userAgent = 'cd-music-player/1.0'
+  ..userAgent = 'Shelfside/1.0'
   ..connectionTimeout = const Duration(seconds: 15)
   ..maxConnectionsPerHost = 4;
 
