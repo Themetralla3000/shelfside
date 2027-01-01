@@ -1,17 +1,47 @@
-# Shelfside CD Player
+<div align="center">
 
-A CD player for ripped CDs. It plays the music you have in folders and keeps
-the rest of the CD too: the cover, the back, the booklet and the disc, which
-spins while it plays.
+<img src="linux/shelfside.png" width="128" alt="">
 
-![The library, with an album playing](site/public/img/home.webp)
+# Shelfside
 
-| Album | Player | Editor |
-| --- | --- | --- |
-| ![An album and its disc](site/public/img/album.webp) | ![The full player](site/public/img/player-1.webp) | ![Editing an album](site/public/img/edit.webp) |
+**A CD player for ripped CDs**
 
-*The covers come from Wikimedia Commons, where they are listed as public domain.
-The discs are drawn for the pictures.*
+<a href="../../releases/latest"><img src="https://img.shields.io/badge/Linux-2f8a8c?style=flat-square&logo=linux&logoColor=white" alt="Linux"></a>
+<a href="../../releases/latest"><img src="https://img.shields.io/badge/Windows-2f8a8c?style=flat-square" alt="Windows"></a>
+<a href="../../releases/latest"><img src="https://img.shields.io/badge/Android-2f8a8c?style=flat-square&logo=android&logoColor=white" alt="Android"></a>
+<a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.50-ef6a1f?style=flat-square&logo=flutter&logoColor=white" alt="Made with Flutter"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-ef6a1f?style=flat-square" alt="GPL-3.0 license"></a>
+
+[Website](https://shelfside.arnauencina.com) · [Download](../../releases/latest) · [Features](#features) · [Install](#install) · [Build](#build)
+
+<img src="site/public/img/home.webp" width="900" alt="The library, with an album playing">
+
+</div>
+
+It plays the music you have in folders and keeps the rest of the CD too: the
+cover, the back, the booklet and the disc, which spins while it plays.
+
+<table>
+  <tr>
+    <td width="33%"><img src="site/public/img/album.webp" alt="An album and its disc"></td>
+    <td width="33%"><img src="site/public/img/player-1.webp" alt="The full player"></td>
+    <td width="33%"><img src="site/public/img/edit.webp" alt="Editing an album"></td>
+  </tr>
+  <tr>
+    <td align="center">Covers, backs and booklets</td>
+    <td align="center">Full screen player</td>
+    <td align="center">Artwork from MusicBrainz</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="site/public/img/phone-1.webp" width="24%" alt="The library on a phone">
+  <img src="site/public/img/phone-2.webp" width="24%" alt="An album on a phone">
+  <img src="site/public/img/phone-3.webp" width="24%" alt="The player on a phone">
+  <img src="site/public/img/phone-4.webp" width="24%" alt="The queue on a phone">
+</p>
+
+<p align="center"><sub>The covers come from Wikimedia Commons, where they are listed as public domain. The discs are drawn for the pictures.</sub></p>
 
 ## Features
 
