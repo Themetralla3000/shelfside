@@ -8,7 +8,7 @@ import '../domain/loop_mode.dart';
 import 'library-service.dart';
 import 'player-service.dart';
 
-// Remembers the queue, position, volume and loop mode across starts
+// Remembers the queue, position, volume, loop mode and radio across starts
 class SessionService {
   SessionService._();
   static final SessionService instance = SessionService._();
@@ -54,6 +54,7 @@ class SessionService {
       index == -1 ? 0 : index,
       Duration(milliseconds: index == -1 ? 0 : session['position']),
     );
+    _player.radio.value = session['radio'] ?? false;
   }
 
   Future<void> _save() async {
@@ -66,6 +67,7 @@ class SessionService {
       'position': _player.currentPosition.inMilliseconds,
       'volume': _player.volume,
       'loop': _player.loopMode.name,
+      'radio': _player.radio.value,
     });
     if (session == _saved) return;
     _saved = session;
