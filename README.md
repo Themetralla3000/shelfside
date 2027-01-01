@@ -19,7 +19,8 @@
 </div>
 
 It plays the music you have in folders and keeps the rest of the CD too: the
-cover, the back, the booklet and the disc, which spins while it plays.
+cover, the back, the booklet and the disc, which spins while it plays. If you
+don't have the pictures, it downloads them.
 
 <table>
   <tr>
@@ -30,7 +31,7 @@ cover, the back, the booklet and the disc, which spins while it plays.
   <tr>
     <td align="center">Covers, backs and booklets</td>
     <td align="center">Full screen player</td>
-    <td align="center">Artwork from MusicBrainz</td>
+    <td align="center">Downloads the artwork</td>
   </tr>
 </table>
 
@@ -45,15 +46,25 @@ cover, the back, the booklet and the disc, which spins while it plays.
 
 ## Features
 
+- Downloads the cover, the back, the booklet and the disc of your albums
 - Reads a folder of music: FLAC, MP3, M4A, Ogg, Opus, WAV, AIFF and APE
 - Turns an album over to see its back, and leafs through the scanned booklet
-- Adds albums with the details and artwork from MusicBrainz and the Cover Art
-  Archive, and cuts the disc out of its scan
 - Three styles for the full player: the disc, the open case or a still cover
 - Playlists saved as `.m3u8`, a queue you can reorder, and a radio button that
   shuffles everything
 - Controls from the system and media keys
 - Remembers the queue and the position between starts
+
+## Artwork
+
+Press **Add album**, or **Edit** on an album you already have. The app looks for
+it on [MusicBrainz](https://musicbrainz.org) and shows the editions it finds,
+with the pictures each one has in the [Cover Art Archive](https://coverartarchive.org).
+Choose yours and it downloads the cover, the back and the booklet, and cuts the
+disc out of its photo so it can spin.
+
+It depends on somebody having scanned that CD. If nobody has, you can add your
+own pictures.
 
 ## Install
 
