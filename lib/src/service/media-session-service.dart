@@ -62,6 +62,13 @@ class MediaSessionService extends BaseAudioHandler {
     PlaybackState(
       // The default, idle, is reported as stopped
       processingState: .ready,
+      // The buttons of the notification on Android
+      controls: [
+        MediaControl.skipToPrevious,
+        _player.isPlaying ? MediaControl.pause : MediaControl.play,
+        MediaControl.skipToNext,
+      ],
+      systemActions: const {MediaAction.seek},
       playing: _player.isPlaying,
       updatePosition: _player.currentPosition,
     ),

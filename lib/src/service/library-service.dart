@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/album.dart';
@@ -40,8 +41,18 @@ class LibraryService extends ChangeNotifier {
     if (saved != null) await _open(saved);
   }
 
+  // Null if cancelled. Android needs a permission to read the folders, and to
+  // write the playlists in them
+  Future<String?> pickFolder() async {
+    if (Platform.isAndroid &&
+        !await Permission.manageExternalStorage.request().isGranted) {
+      return null;
+    }
+    return getDirectoryPath(initialDirectory: _root);
+  }
+
   Future<void> chooseFolder() async {
-    final folder = await getDirectoryPath(initialDirectory: _root);
+    final folder = await pickFolder();
     if (folder != null && await _open(folder)) {
       await _prefs.setString(_folderKey, folder);
     }
