@@ -7,7 +7,8 @@ import 'format.dart';
 import 'kit/button.dart';
 import 'kit/theme.dart';
 
-// The title of an album or playlist with its play buttons, as tall as the cover
+// The title of an album or playlist with its play buttons, as tall as the cover at its
+// side
 class PageHeading extends StatelessWidget {
   const PageHeading({
     super.key,
@@ -26,7 +27,9 @@ class PageHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final player = PlayerService.instance;
     return Container(
-      constraints: const BoxConstraints(minHeight: AppSizes.cover),
+      constraints: BoxConstraints(
+        minHeight: AppSizes.isNarrow(context) ? 0 : AppSizes.cover,
+      ),
       margin: const EdgeInsets.only(bottom: 16),
       child: Column(
         mainAxisAlignment: .end,
@@ -34,7 +37,7 @@ class PageHeading extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.only(left: 12),
-            child: Text(title, style: AppText.title),
+            child: Text(title, style: AppText.titleIn(context)),
           ),
           const SizedBox(height: 8),
           Padding(

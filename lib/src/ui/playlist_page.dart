@@ -39,12 +39,44 @@ class PlaylistPage extends StatelessWidget {
         listenable: service,
         builder: (context, _) {
           final tracks = playlist.tracks;
+          final narrow = AppSizes.isNarrow(context);
+          final left = narrow ? 12.0 : 354.0, right = narrow ? 12.0 : 24.0;
+          final side = Column(
+            crossAxisAlignment: .start,
+            spacing: 20,
+            children: [
+              PlaylistCover(playlist),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  // As many as fit above the player bar
+                  for (final album in {
+                    for (final track in tracks)
+                      ?LibraryService.instance.albumOf(track),
+                  }.take(12))
+                    if (album.coverPath case final cover?)
+                      _AlbumLink(album: album, cover: cover),
+                ],
+              ),
+            ],
+          );
           return Stack(
             children: [
               CustomScrollView(
                 slivers: [
+                  if (narrow)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
+                      sliver: SliverToBoxAdapter(
+                        child: Align(
+                          alignment: .centerLeft,
+                          child: SizedBox(width: AppSizes.cover, child: side),
+                        ),
+                      ),
+                    ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(354, 8, 24, 0),
+                    padding: EdgeInsets.fromLTRB(left, 8, right, 0),
                     sliver: SliverToBoxAdapter(
                       child: PageHeading(
                         title: playlist.name,
@@ -58,7 +90,12 @@ class PlaylistPage extends StatelessWidget {
                     ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(354, 0, 24, 24),
+                    padding: EdgeInsets.fromLTRB(
+                      left,
+                      0,
+                      right,
+                      AppSizes.overhang,
+                    ),
                     sliver: StreamBuilder(
                       stream: player.currentTrack,
                       initialData: player.current,
@@ -99,31 +136,13 @@ class PlaylistPage extends StatelessWidget {
                 ],
               ),
               // Stays in place while the tracks scroll
-              Positioned(
-                left: 24,
-                top: 8,
-                width: AppSizes.cover,
-                child: Column(
-                  crossAxisAlignment: .start,
-                  spacing: 20,
-                  children: [
-                    PlaylistCover(playlist),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        // As many as fit above the player bar
-                        for (final album in {
-                          for (final track in tracks)
-                            ?LibraryService.instance.albumOf(track),
-                        }.take(12))
-                          if (album.coverPath case final cover?)
-                            _AlbumLink(album: album, cover: cover),
-                      ],
-                    ),
-                  ],
+              if (!narrow)
+                Positioned(
+                  left: 24,
+                  top: 8,
+                  width: AppSizes.cover,
+                  child: side,
                 ),
-              ),
             ],
           );
         },

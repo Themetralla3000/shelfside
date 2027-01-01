@@ -6,6 +6,7 @@ import 'cover.dart';
 import 'disc.dart';
 import 'kit/pressable.dart';
 import 'kit/theme.dart';
+import 'navigation.dart';
 
 // The cover with the disc peeking out, a bit more on hover. Plays the album
 class DiscCase extends StatefulWidget {
@@ -28,12 +29,15 @@ class DiscCaseState extends State<DiscCase> {
 
   bool get visible => ModalRoute.of(context)?.isCurrent ?? false;
 
-  // In the coordinates of the window
+  // In the coordinates of the player layer
   Offset get position => _positionOf(context);
   Offset get discPosition => _positionOf(_disc.currentContext!);
 
   Offset _positionOf(BuildContext context) =>
-      (context.findRenderObject()! as RenderBox).localToGlobal(Offset.zero);
+      (context.findRenderObject()! as RenderBox).localToGlobal(
+        .zero,
+        ancestor: shellKey.currentContext!.findRenderObject(),
+      );
 
   @override
   Widget build(BuildContext context) {

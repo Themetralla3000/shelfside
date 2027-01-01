@@ -6,6 +6,7 @@ import 'kit/page.dart';
 
 // Shared with the shortcuts and the player bar, which are outside the pages
 final navigatorKey = GlobalKey<NavigatorState>();
+final shellKey = GlobalKey(); // Everything but the system bars
 final searchFocus = FocusNode();
 final playerOpen = ValueNotifier(false); // The full view of the player
 Route<void>? _albumRoute;

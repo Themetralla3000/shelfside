@@ -15,7 +15,16 @@ class BarDisc extends StatelessWidget {
 
   final bool hidden; // Doesn't spin, as every turn redraws the window
 
-  static const left = 20.0, bottom = 8.0;
+  static Rect placeIn(Size window) {
+    final narrow = window.width < AppSizes.narrow;
+    final size = narrow ? 92.0 : AppSizes.barDisc;
+    return Rect.fromLTWH(
+      narrow ? 10 : 20,
+      window.height - (narrow ? 6 : 8) - size,
+      size,
+      size,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +92,7 @@ class _ArrivalState extends State<_Arrival>
   // Relative to the place in the bar. Null when it doesn't come from a case
   Offset? _start;
   late Rect _cover;
+  double _scale = 1; // Of the place in the bar
 
   @override
   void didChangeDependencies() {
@@ -96,12 +106,12 @@ class _ArrivalState extends State<_Arrival>
     final album = widget.album;
     final from = album == null ? null : DiscCase.keyOf(album).currentState;
     if (from != null && from.visible && !playerOpen.value) {
-      final end = Offset(
-        BarDisc.left,
-        window.height - BarDisc.bottom - AppSizes.barDisc,
-      );
-      _start = from.discPosition - end;
-      _cover = (from.position - end) & const Size.square(AppSizes.cover);
+      final place = BarDisc.placeIn(window);
+      _scale = place.width / AppSizes.barDisc;
+      _start = (from.discPosition - place.topLeft) / _scale;
+      _cover =
+          (from.position - place.topLeft) / _scale &
+          const Size.square(AppSizes.cover) / _scale;
     }
     _animation.duration = Duration(milliseconds: _start == null ? 420 : 800);
     _animation.forward();
@@ -140,7 +150,7 @@ class _ArrivalState extends State<_Arrival>
     final t = Curves.easeInOut.transform(_animation.value), u = 1 - t;
     final out = start.translate(230, 0);
     final down = Offset(start.dx + 90, start.dy * 0.3);
-    const bigger = DiscCase.discSize / AppSizes.barDisc;
+    final bigger = DiscCase.discSize / AppSizes.barDisc / _scale;
     return ClipPath(
       clipper: _Behind(_cover),
       child: Transform.translate(

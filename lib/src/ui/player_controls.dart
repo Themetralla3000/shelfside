@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -10,9 +12,10 @@ import 'kit/theme.dart';
 
 // The controls shared by the player bar and its full view
 class PlayerButtons extends StatelessWidget {
-  const PlayerButtons({super.key, this.circle = 44});
+  const PlayerButtons({super.key, this.circle = 44, this.compact = false});
 
   final double circle; // Of the play button
+  final bool compact; // Only play and next
 
   @override
   Widget build(BuildContext context) {
@@ -20,11 +23,12 @@ class PlayerButtons extends StatelessWidget {
     return Row(
       mainAxisSize: .min,
       children: [
-        AppIconButton(
-          icon: LucideIcons.skipBack,
-          label: 'Previous',
-          onPressed: player.previous,
-        ),
+        if (!compact)
+          AppIconButton(
+            icon: LucideIcons.skipBack,
+            label: 'Previous',
+            onPressed: player.previous,
+          ),
         StreamBuilder(
           stream: player.playing,
           initialData: player.isPlaying,
@@ -43,22 +47,23 @@ class PlayerButtons extends StatelessWidget {
           label: 'Next',
           onPressed: player.next,
         ),
-        StreamBuilder(
-          stream: player.loopModeChanges,
-          initialData: player.loopMode,
-          builder: (context, snapshot) {
-            final mode = snapshot.data!;
-            return AppIconButton(
-              icon: mode == .one ? LucideIcons.repeat1 : LucideIcons.repeat,
-              label: 'Loop: ${mode.name}',
-              color: mode == .off ? AppColors.muted : AppColors.text,
-              // Cycles off, all, one
-              onPressed: () => player.setLoopMode(
-                LoopMode.values[(mode.index + 1) % LoopMode.values.length],
-              ),
-            );
-          },
-        ),
+        if (!compact)
+          StreamBuilder(
+            stream: player.loopModeChanges,
+            initialData: player.loopMode,
+            builder: (context, snapshot) {
+              final mode = snapshot.data!;
+              return AppIconButton(
+                icon: mode == .one ? LucideIcons.repeat1 : LucideIcons.repeat,
+                label: 'Loop: ${mode.name}',
+                color: mode == .off ? AppColors.muted : AppColors.text,
+                // Cycles off, all, one
+                onPressed: () => player.setLoopMode(
+                  LoopMode.values[(mode.index + 1) % LoopMode.values.length],
+                ),
+              );
+            },
+          ),
       ],
     );
   }
@@ -69,6 +74,8 @@ class VolumeSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Phones have buttons for it
+    if (Platform.isAndroid) return const SizedBox.shrink();
     final player = PlayerService.instance;
     return Row(
       mainAxisSize: .min,

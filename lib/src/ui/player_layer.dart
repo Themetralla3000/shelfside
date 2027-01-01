@@ -94,14 +94,7 @@ class _PlayerLayerState extends State<PlayerLayer> {
               ),
               TweenAnimationBuilder(
                 tween: RectTween(
-                  end: open
-                      ? layout.disc
-                      : Rect.fromLTWH(
-                          BarDisc.left,
-                          window.height - BarDisc.bottom - AppSizes.barDisc,
-                          AppSizes.barDisc,
-                          AppSizes.barDisc,
-                        ),
+                  end: open ? layout.disc : BarDisc.placeIn(window),
                 ),
                 duration: Duration(milliseconds: still || resized ? 0 : 550),
                 curve: Curves.easeInOutCubic,
@@ -128,8 +121,24 @@ class _PlayerLayerState extends State<PlayerLayer> {
 
 // Where the disc and the covers go in the full view
 class PlayerLayout {
-  PlayerLayout(Size window, PlayerStyle style) {
-    if (style == .openCase) {
+  PlayerLayout(Size window, PlayerStyle style)
+    : portrait =
+          window.width < AppSizes.narrow && window.height > window.width {
+    if (portrait) {
+      final width = window.width - 48;
+      final side = style == .openCase
+          ? width / 2
+          : math.max(160.0, math.min(width, window.height - 430));
+      cover = Rect.fromLTWH(
+        style == .openCase ? 24 : (window.width - side) / 2,
+        64,
+        side,
+        side,
+      );
+      disc = style == .openCase
+          ? cover.shift(Offset(side, 0)).deflate(side * 0.03)
+          : cover;
+    } else if (style == .openCase) {
       final side = math.max(
         180.0,
         math.min((window.width - 147) / 2, window.height - 260),
@@ -150,5 +159,6 @@ class PlayerLayout {
     }
   }
 
+  final bool portrait; // With everything else below, instead of at the side
   late final Rect disc, cover;
 }

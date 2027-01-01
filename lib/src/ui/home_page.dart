@@ -33,51 +33,60 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final narrow = AppSizes.isNarrow(context);
+    final search = TextInput(
+      placeholder: 'Search',
+      color: AppColors.surface,
+      focusNode: searchFocus,
+      onChanged: (value) => setState(() => _query = value),
+    );
+    final buttons = [
+      const _RadioButton(),
+      const SizedBox(width: 8),
+      AppButton(
+        icon: LucideIcons.history,
+        label: 'History',
+        onPressed: () => Navigator.push(
+          context,
+          pageRoute<void>(const SubPage(title: 'History', child: HistoryTab())),
+        ),
+      ),
+    ];
+    final folder = [
+      AppIconButton(
+        icon: LucideIcons.refreshCw,
+        label: 'Refresh library',
+        onPressed: _library.refresh,
+      ),
+      AppIconButton(
+        icon: LucideIcons.folderOpen,
+        label: 'Change library folder',
+        onPressed: _library.chooseFolder,
+      ),
+    ];
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(24, 12, 12, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: .centerLeft,
-                  child: SizedBox(
-                    width: 320,
-                    child: TextInput(
-                      placeholder: 'Search',
-                      color: AppColors.surface,
-                      focusNode: searchFocus,
-                      onChanged: (value) => setState(() => _query = value),
+          child: narrow
+              ? Column(
+                  spacing: 8,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 12),
+                      child: search,
                     ),
-                  ),
+                    Row(children: [...buttons, const Spacer(), ...folder]),
+                  ],
+                )
+              : Row(
+                  children: [
+                    SizedBox(width: 320, child: search),
+                    const Spacer(),
+                    ...buttons,
+                    ...folder,
+                  ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              const _RadioButton(),
-              const SizedBox(width: 8),
-              AppButton(
-                icon: LucideIcons.history,
-                label: 'History',
-                onPressed: () => Navigator.push(
-                  context,
-                  pageRoute<void>(
-                    const SubPage(title: 'History', child: HistoryTab()),
-                  ),
-                ),
-              ),
-              AppIconButton(
-                icon: LucideIcons.refreshCw,
-                label: 'Refresh library',
-                onPressed: _library.refresh,
-              ),
-              AppIconButton(
-                icon: LucideIcons.folderOpen,
-                label: 'Change library folder',
-                onPressed: _library.chooseFolder,
-              ),
-            ],
-          ),
         ),
         Expanded(
           child: CustomScrollView(

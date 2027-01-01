@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart'
     show DefaultCupertinoLocalizations;
 import 'package:flutter/services.dart';
@@ -89,14 +91,57 @@ class _ShellState extends State<_Shell> {
     return .handled;
   }
 
+  // The back button of Android: closes what's on top
+  void _back() {
+    if (playerOpen.value) {
+      playerOpen.value = false;
+    } else if (_showQueue) {
+      setState(() => _showQueue = false);
+    } else if (navigatorKey.currentState!.canPop()) {
+      navigatorKey.currentState!.pop();
+    } else {
+      SystemNavigator.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final narrow = AppSizes.isNarrow(context);
+    // Without the system bars and the keyboard, so nobody else has to care
+    final media = MediaQuery.of(context);
+    final system = EdgeInsets.fromLTRB(
+      media.padding.left,
+      media.padding.top,
+      media.padding.right,
+      math.max(media.padding.bottom, media.viewInsets.bottom),
+    );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (popped, _) {
+        if (!popped) _back();
+      },
+      child: Padding(
+        padding: system,
+        child: MediaQuery(
+          data: media.copyWith(
+            size: system.deflateSize(media.size),
+            padding: EdgeInsets.zero,
+            viewInsets: EdgeInsets.zero,
+          ),
+          child: _shell(narrow),
+        ),
+      ),
+    );
+  }
+
+  Widget _shell(bool narrow) {
     return Focus(
       focusNode: _focus,
       autofocus: true, // The shortcuts work before clicking anything
       skipTraversal: true,
       onKeyEvent: _onKey,
       child: Stack(
+        key: shellKey,
         children: [
           ValueListenableBuilder(
             valueListenable: playerOpen,
@@ -105,9 +150,10 @@ class _ShellState extends State<_Shell> {
             child: Column(
               children: [
                 Expanded(
-                  child: Row(
+                  child: Stack(
                     children: [
-                      Expanded(
+                      Positioned.fill(
+                        right: _showQueue && !narrow ? 320 : 0,
                         child: Navigator(
                           key: navigatorKey,
                           onGenerateRoute: (_) =>
@@ -115,7 +161,14 @@ class _ShellState extends State<_Shell> {
                         ),
                       ),
                       if (_showQueue)
-                        const SizedBox(width: 320, child: QueueView()),
+                        Positioned(
+                          top: 0,
+                          right: 0,
+                          bottom: 0,
+                          left: narrow ? 0 : null,
+                          width: narrow ? null : 320,
+                          child: const QueueView(),
+                        ),
                     ],
                   ),
                 ),

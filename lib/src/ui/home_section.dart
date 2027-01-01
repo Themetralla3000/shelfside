@@ -5,7 +5,7 @@ import 'kit/button.dart';
 import 'kit/theme.dart';
 import 'tile_grid.dart';
 
-// A titled grid that shows a single row until it's expanded
+// A titled grid that shows only the first tiles until it's expanded
 class HomeSection extends StatefulWidget {
   const HomeSection({
     super.key,
@@ -32,9 +32,10 @@ class _HomeSectionState extends State<HomeSection> {
     return SliverLayoutBuilder(
       builder: (context, constraints) {
         final tiles = widget.tiles, last = widget.lastTile;
-        final fitting =
-            TileGrid.columnsFor(constraints.crossAxisExtent) -
-            (last == null ? 0 : 1);
+        final columns = TileGrid.columnsFor(constraints.crossAxisExtent);
+        // A single row would be too short on a phone
+        final rows = columns < 4 ? 2 : 1;
+        final fitting = rows * columns - (last == null ? 0 : 1);
         return SliverMainAxisGroup(
           slivers: [
             SliverToBoxAdapter(

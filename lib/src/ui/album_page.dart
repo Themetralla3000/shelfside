@@ -30,11 +30,43 @@ class AlbumPage extends StatelessWidget {
         initialData: player.current,
         builder: (context, snapshot) {
           final current = snapshot.data;
+          final narrow = AppSizes.isNarrow(context);
+          final side = Column(
+            crossAxisAlignment: .start,
+            spacing: 20,
+            children: [
+              DiscCase(
+                key: DiscCase.keyOf(album),
+                album: album,
+                // While it plays, the disc is in the player bar
+                empty:
+                    current != null &&
+                    LibraryService.instance.albumOf(current)?.path ==
+                        album.path,
+              ),
+              Row(
+                spacing: 12,
+                children: [
+                  if (album.backPath case final back?)
+                    _Scan(album: album, label: 'Back', path: back),
+                  if (album.booklet.firstOrNull case final page?)
+                    _Scan(album: album, label: 'Booklet', path: page),
+                ],
+              ),
+            ],
+          );
           return Stack(
             children: [
               ListView(
-                padding: const EdgeInsets.fromLTRB(354, 8, 24, 24),
+                padding: narrow
+                    ? const EdgeInsets.fromLTRB(12, 8, 12, AppSizes.overhang)
+                    : const EdgeInsets.fromLTRB(354, 8, 24, 24),
                 children: [
+                  if (narrow)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 0, 20),
+                      child: side,
+                    ),
                   PageHeading(
                     title: album.title,
                     details: [album.artist, ?album.year],
@@ -59,34 +91,7 @@ class AlbumPage extends StatelessWidget {
                 ],
               ),
               // Stays in place while the tracks scroll
-              Positioned(
-                left: 24,
-                top: 8,
-                child: Column(
-                  crossAxisAlignment: .start,
-                  spacing: 20,
-                  children: [
-                    DiscCase(
-                      key: DiscCase.keyOf(album),
-                      album: album,
-                      // While it plays, the disc is in the player bar
-                      empty:
-                          current != null &&
-                          LibraryService.instance.albumOf(current)?.path ==
-                              album.path,
-                    ),
-                    Row(
-                      spacing: 12,
-                      children: [
-                        if (album.backPath case final back?)
-                          _Scan(album: album, label: 'Back', path: back),
-                        if (album.booklet.firstOrNull case final page?)
-                          _Scan(album: album, label: 'Booklet', path: page),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+              if (!narrow) Positioned(left: 24, top: 8, child: side),
             ],
           );
         },

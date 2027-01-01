@@ -27,7 +27,7 @@ import 'navigation.dart';
 
 // Asks for a folder, and opens the album it has to add it to the library
 Future<void> addAlbum(BuildContext context) async {
-  final folder = await getDirectoryPath();
+  final folder = await LibraryService.instance.pickFolder();
   if (folder == null) return;
   final albums = await LibraryService.instance.read(folder);
   if (!context.mounted) return;

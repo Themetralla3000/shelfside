@@ -34,6 +34,17 @@ class _ScanViewerState extends State<ScanViewer> {
         ? 'Back'
         : 'Booklet · $number / ${_booklet.length}';
     final ratio = MediaQuery.devicePixelRatioOf(context);
+    final narrow = AppSizes.isNarrow(context);
+    final previous = AppIconButton(
+      icon: LucideIcons.arrowLeft,
+      label: 'Previous page',
+      onPressed: () => _turn(-1),
+    );
+    final next = AppIconButton(
+      icon: LucideIcons.arrowRight,
+      label: 'Next page',
+      onPressed: () => _turn(1),
+    );
     return Column(
       children: [
         Padding(
@@ -47,6 +58,7 @@ class _ScanViewerState extends State<ScanViewer> {
                 onPressed: () => Navigator.pop(context),
               ),
               Text(caption),
+              if (narrow) ...[const Spacer(), previous, next],
             ],
           ),
         ),
@@ -56,11 +68,7 @@ class _ScanViewerState extends State<ScanViewer> {
             child: Row(
               spacing: 12,
               children: [
-                AppIconButton(
-                  icon: LucideIcons.arrowLeft,
-                  label: 'Previous page',
-                  onPressed: () => _turn(-1),
-                ),
+                if (!narrow) previous,
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) => SizedBox.expand(
@@ -78,11 +86,7 @@ class _ScanViewerState extends State<ScanViewer> {
                     ),
                   ),
                 ),
-                AppIconButton(
-                  icon: LucideIcons.arrowRight,
-                  label: 'Next page',
-                  onPressed: () => _turn(1),
-                ),
+                if (!narrow) next,
               ],
             ),
           ),

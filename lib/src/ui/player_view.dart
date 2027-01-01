@@ -41,7 +41,9 @@ class PlayerView extends StatelessWidget {
           return Stack(
             children: [
               if (track != null)
-                ...style == .openCase ? _case(track) : _side(track),
+                ...style == .openCase && !layout.portrait
+                    ? _case(track)
+                    : _side(context, track),
               Positioned(
                 left: 12,
                 right: 12,
@@ -76,17 +78,18 @@ class PlayerView extends StatelessWidget {
     );
   }
 
-  // The disc or the cover, with everything else at its side
-  List<Widget> _side(Track track) => [
-    if (style == .cover)
+  // The disc or the cover, with everything else at its side or below
+  List<Widget> _side(BuildContext context, Track track) => [
+    if (style != .disc)
       Positioned.fromRect(rect: layout.cover, child: _Cover(track)),
+    if (style == .openCase) _tray(),
     Positioned(
-      left: layout.cover.right + 60,
-      right: 60,
-      top: 56,
-      bottom: 56,
+      left: layout.portrait ? 12 : layout.cover.right + 60,
+      right: layout.portrait ? 12 : 60,
+      top: layout.portrait ? layout.cover.bottom + 28 : 56,
+      bottom: layout.portrait ? 12 : 56,
       child: Align(
-        alignment: .centerLeft,
+        alignment: layout.portrait ? .topLeft : .centerLeft,
         child: SingleChildScrollView(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 640),
@@ -103,7 +106,7 @@ class PlayerView extends StatelessWidget {
                     track.title,
                     maxLines: 3,
                     overflow: .ellipsis,
-                    style: AppText.title,
+                    style: AppText.titleIn(context),
                   ),
                 ),
                 _AlbumLink(track),
@@ -145,13 +148,17 @@ class PlayerView extends StatelessWidget {
     ),
   ];
 
+  Widget _tray() => Positioned.fromRect(
+    rect: layout.cover.shift(
+      Offset(layout.cover.width + (layout.portrait ? 0 : 3), 0),
+    ),
+    child: const ColoredBox(color: AppColors.surface),
+  );
+
   // The cover and the tray of the disc, with everything else below
   List<Widget> _case(Track track) => [
     Positioned.fromRect(rect: layout.cover, child: _Cover(track)),
-    Positioned.fromRect(
-      rect: layout.cover.shift(Offset(layout.cover.width + 3, 0)),
-      child: const ColoredBox(color: AppColors.surface),
-    ),
+    _tray(),
     Positioned(
       left: layout.cover.left,
       width: layout.cover.width * 2,

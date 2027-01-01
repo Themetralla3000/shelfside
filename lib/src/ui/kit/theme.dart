@@ -25,6 +25,9 @@ abstract final class AppText {
     fontWeight: FontWeight.w700,
   );
 
+  static TextStyle titleIn(BuildContext context) =>
+      AppSizes.isNarrow(context) ? title.copyWith(fontSize: 30) : title;
+
   static const small = TextStyle(
     color: AppColors.muted,
     fontSize: 13,
@@ -40,4 +43,9 @@ abstract final class AppSizes {
   static const barDisc = 132.0;
   // What the disc covers above the bar. Lists leave this room at their end
   static const overhang = barDisc + 8 - bar;
+
+  // A phone, or a window as narrow as one
+  static const narrow = 700.0;
+  static bool isNarrow(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < narrow;
 }
