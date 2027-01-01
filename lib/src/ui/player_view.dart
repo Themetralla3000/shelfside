@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -8,6 +6,7 @@ import '../domain/track.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
 import '../service/player-style-service.dart';
+import 'cover.dart';
 import 'kit/button.dart';
 import 'kit/list_row.dart';
 import 'kit/pressable.dart';
@@ -243,16 +242,17 @@ class _Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cover = track.coverPath;
     return Container(
       clipBehavior: .antiAlias,
       decoration: const BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppSizes.radius,
       ),
-      child: cover == null
-          ? const Icon(LucideIcons.disc3, size: 96)
-          : Image.file(File(cover), fit: .cover, gaplessPlayback: true),
+      child: Cover.file(
+        track.coverPath,
+        title: LibraryService.instance.albumOf(track)?.title ?? track.title,
+        artist: track.artist,
+      ),
     );
   }
 }

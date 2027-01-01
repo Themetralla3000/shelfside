@@ -9,6 +9,7 @@ class TextInput extends StatelessWidget {
     super.key,
     required this.placeholder,
     this.color,
+    this.controller,
     this.focusNode,
     this.autofocus = false,
     this.onChanged,
@@ -17,6 +18,7 @@ class TextInput extends StatelessWidget {
 
   final String placeholder;
   final Color? color;
+  final TextEditingController? controller;
   final FocusNode? focusNode;
   final bool autofocus;
   final void Function(String value)? onChanged, onSubmitted;
@@ -26,6 +28,7 @@ class TextInput extends StatelessWidget {
     return CupertinoTextField(
       placeholder: placeholder,
       placeholderStyle: const TextStyle(color: AppColors.muted),
+      controller: controller,
       focusNode: focusNode,
       autofocus: autofocus,
       onChanged: onChanged,

@@ -9,7 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/album.dart';
 import '../domain/album_sort.dart';
 import '../domain/track.dart';
+import '../application/album_writer.dart';
 import '../application/library_scanner.dart';
+import '../domain/album_edit.dart';
 import 'history-service.dart';
 import 'playlist-service.dart';
 
@@ -47,13 +49,30 @@ class LibraryService extends ChangeNotifier {
 
   Future<void> refresh() => _open(_root!);
 
+  // The albums of a folder, without adding them
+  Future<List<Album>> read(String folder) async {
+    final cache = await getApplicationCacheDirectory();
+    return LibraryScanner(p.join(cache.path, 'covers')).scan(folder);
+  }
+
+  bool contains(Album album) => p.isWithin(_root!, album.path);
+
+  // Adds the album if it isn't in the library. Returns it with the changes
+  Future<Album?> save(
+    Album album,
+    AlbumEdit edit,
+    void Function(String progress) onProgress,
+  ) async {
+    final path = await AlbumWriter(_root!).save(album, edit, onProgress);
+    await refresh();
+    return albums.where((a) => a.path == path).firstOrNull;
+  }
+
   // Loads albums and playlists. False if the folder cannot be read
   Future<bool> _open(String root) async {
     try {
-      final cache = await getApplicationCacheDirectory();
-      final albums =
-          await LibraryScanner(p.join(cache.path, 'covers')).scan(root)
-            ..sort(_compare);
+      final albums = await read(root)
+        ..sort(_compare);
       PlaylistService.instance.load(root, albums);
       HistoryService.instance.load(root, albums);
       _albums = albums;

@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 
 import '../domain/track.dart';
 import '../domain/album.dart';
+import 'album_writer.dart';
 
 typedef _Song = (File file, AudioMetadata? tags);
 
@@ -74,7 +75,7 @@ class LibraryScanner {
       if (p.split(p.relative(f.path, from: root)).any(_isHidden)) continue;
       var dir = p.dirname(f.path);
       // The discs of an album go together
-      if (_discOf(dir) != null && p.dirname(dir) != root) dir = p.dirname(dir);
+      if (dir != root && _discOf(dir) != null) dir = p.dirname(dir);
       byDir.putIfAbsent(dir, () => []).add(f);
     }
     return [for (final d in byDir.entries) ..._albumsIn(root, d.key, d.value)];
@@ -103,6 +104,7 @@ class LibraryScanner {
           // Only needs to be unique
           path: single ? dir : p.join(dir, title ?? ''),
           images: single ? _imagesIn(dir) : const [],
+          edit: single ? _readEdit(dir) : null,
         ),
     ];
   }
@@ -113,23 +115,30 @@ class LibraryScanner {
     List<_Song> songs, {
     required String path,
     required List<String> images,
+    Map<String, dynamic>? edit,
   }) {
     final (folderArtist, folderTitle, folderYear) = _parseFolder(root, dir);
     final allTags = songs.map((s) => s.$2).nonNulls;
     final artist =
+        edit?['artist'] ??
         allTags.map((t) => _text(t.albumArtist)).nonNulls.firstOrNull ??
         folderArtist ??
         _commonArtist(allTags) ??
         'Unknown';
 
     final top = images.where((i) => p.dirname(i) == dir).toList();
-    final coverPath =
-        _named(top, _coverNames) ??
-        _containing(images, 'front') ??
-        _containing(top, 'cover') ??
-        (top.length == 1 ? top.single : null) ??
-        _embeddedCover(songs.first.$1);
-    final discPath = _named(top, _discNames);
+    String? edited(String? path) =>
+        path == null ? null : _existing(p.join(dir, path));
+    final coverPath = edit != null
+        ? edited(edit['cover'])
+        : _named(top, _coverNames) ??
+              _containing(images, 'front') ??
+              _containing(top, 'cover') ??
+              (top.length == 1 ? top.single : null) ??
+              _embeddedCover(songs.first.$1);
+    final discPath = edit != null
+        ? edited(edit['disc'])
+        : _named(top, _discNames);
 
     final tracks = [
       for (final (file, tags) in songs)
@@ -144,20 +153,28 @@ class LibraryScanner {
 
     return Album(
       path: path,
-      title: allTags.map(_albumTitle).nonNulls.firstOrNull ?? folderTitle,
+      title:
+          edit?['title'] ??
+          allTags.map(_albumTitle).nonNulls.firstOrNull ??
+          folderTitle,
       artist: artist,
       // The folder has the original year, the DATE tag is the edition's.
       // The MP3 parser returns year 0 when there is none
-      year:
-          folderYear ??
-          allTags
-              .map((t) => t.year?.year)
-              .nonNulls
-              .where((y) => y > 0)
-              .firstOrNull,
+      year: edit != null
+          ? edit['year']
+          : folderYear ??
+                allTags
+                    .map((t) => t.year?.year)
+                    .nonNulls
+                    .where((y) => y > 0)
+                    .firstOrNull,
       coverPath: coverPath,
-      backPath: _named(top, _backNames) ?? _containing(images, 'back'),
-      booklet: _booklet(images),
+      backPath: edit != null
+          ? edited(edit['back'])
+          : _named(top, _backNames) ?? _containing(images, 'back'),
+      booklet: edit != null
+          ? [for (final page in edit['booklet']) ?edited(page)]
+          : _booklet(images),
       // The folder date also changes when a cover or a scan is added
       added: songs.first.$1.lastModifiedSync(),
       tracks: tracks,
@@ -279,6 +296,19 @@ class LibraryScanner {
         if (edition(path) == edition(pages.first)) path,
     ];
   }
+
+  // The changes made in the app win over everything
+  Map<String, dynamic>? _readEdit(String dir) {
+    try {
+      return jsonDecode(
+        File(p.join(dir, AlbumWriter.fileName)).readAsStringSync(),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String? _existing(String path) => File(path).existsSync() ? path : null;
 
   // Saved as a file, like the rest of the covers
   String? _embeddedCover(File track) {

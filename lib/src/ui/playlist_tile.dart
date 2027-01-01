@@ -7,7 +7,6 @@ import '../domain/saved_playlist.dart';
 import 'format.dart';
 import 'kit/page.dart';
 import 'kit/theme.dart';
-import 'playlist_dialogs.dart';
 import 'playlist_page.dart';
 import 'tile_grid.dart';
 
@@ -25,26 +24,6 @@ class PlaylistTile extends StatelessWidget {
       context,
       pageRoute<void>(PlaylistPage(playlist: playlist)),
     ),
-  );
-}
-
-class NewPlaylistTile extends StatelessWidget {
-  const NewPlaylistTile({super.key});
-
-  @override
-  Widget build(BuildContext context) => Tile(
-    image: AspectRatio(
-      aspectRatio: 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.highlight, width: 2),
-          borderRadius: AppSizes.radius,
-        ),
-        child: const Icon(LucideIcons.plus, color: AppColors.muted),
-      ),
-    ),
-    title: 'New playlist',
-    onTap: () => showCreatePlaylist(context),
   );
 }
 

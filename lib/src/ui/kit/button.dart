@@ -4,21 +4,48 @@ import 'pressable.dart';
 import 'theme.dart';
 
 class AppButton extends StatelessWidget {
-  const AppButton({super.key, required this.label, this.icon, this.onPressed});
+  const AppButton({
+    super.key,
+    required this.label,
+    this.icon,
+    this.filled = false,
+    this.onPressed,
+  });
 
   final String label;
   final IconData? icon;
+  final bool filled; // For the main action of a page
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return Pressable(
+    const padding = EdgeInsets.symmetric(horizontal: 14, vertical: 10);
+    final color = filled ? AppColors.background : null;
+    final content = Row(
+      mainAxisSize: .min,
+      spacing: 8,
+      children: [
+        if (icon != null) Icon(icon, color: color),
+        Text(
+          label,
+          style: filled
+              ? TextStyle(color: color, fontWeight: FontWeight.w600)
+              : null,
+        ),
+      ],
+    );
+    if (!filled) {
+      return Pressable(onPressed: onPressed, padding: padding, child: content);
+    }
+    return Pressable.builder(
       onPressed: onPressed,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        mainAxisSize: .min,
-        spacing: 8,
-        children: [if (icon != null) Icon(icon), Text(label)],
+      builder: (active) => Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: active ? AppColors.muted : AppColors.text,
+          borderRadius: AppSizes.radius,
+        ),
+        child: content,
       ),
     );
   }

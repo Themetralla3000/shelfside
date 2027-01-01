@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/album.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
+import 'album_editor.dart';
 import 'disc_case.dart';
+import 'kit/button.dart';
 import 'kit/page.dart';
 import 'kit/pressable.dart';
 import 'kit/theme.dart';
@@ -36,6 +39,14 @@ class AlbumPage extends StatelessWidget {
                     title: album.title,
                     details: [album.artist, ?album.year],
                     tracks: album.tracks,
+                    // The edit is saved in the folder, so it must have its own
+                    action: Directory(album.path).existsSync()
+                        ? AppButton(
+                            icon: LucideIcons.pencil,
+                            label: 'Edit',
+                            onPressed: () => editAlbum(context, album),
+                          )
+                        : null,
                   ),
                   for (final (i, track) in album.tracks.indexed)
                     TrackRow(

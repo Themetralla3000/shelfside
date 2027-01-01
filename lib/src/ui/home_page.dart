@@ -5,6 +5,7 @@ import '../domain/album_sort.dart';
 import '../service/library-service.dart';
 import '../service/player-service.dart';
 import '../service/playlist-service.dart';
+import 'album_editor.dart';
 import 'history_tab.dart';
 import 'home_section.dart';
 import 'kit/button.dart';
@@ -13,6 +14,7 @@ import 'kit/pressable.dart';
 import 'kit/text_input.dart';
 import 'kit/theme.dart';
 import 'navigation.dart';
+import 'playlist_dialogs.dart';
 import 'playlist_tile.dart';
 import 'tile_grid.dart';
 import 'track_row.dart';
@@ -95,6 +97,7 @@ class _HomePageState extends State<HomePage> {
     HomeSection(
       title: 'Albums',
       tiles: [for (final album in _library.albums) AlbumTile(album)],
+      lastTile: NewTile(title: 'Add album', onTap: () => addAlbum(context)),
       action: AppButton(
         icon: LucideIcons.arrowUpDown,
         label: _library.sort.label,
@@ -113,7 +116,10 @@ class _HomePageState extends State<HomePage> {
           for (final playlist in PlaylistService.instance.playlists)
             PlaylistTile(playlist),
         ],
-        lastTile: const NewPlaylistTile(),
+        lastTile: NewTile(
+          title: 'New playlist',
+          onTap: () => showCreatePlaylist(context),
+        ),
       ),
     ),
   ];

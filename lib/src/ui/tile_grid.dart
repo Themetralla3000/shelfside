@@ -1,9 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/album.dart';
+import 'cover.dart';
 import 'kit/pressable.dart';
 import 'kit/theme.dart';
 import 'navigation.dart';
@@ -72,6 +71,30 @@ class Tile extends StatelessWidget {
   }
 }
 
+// Creates something
+class NewTile extends StatelessWidget {
+  const NewTile({super.key, required this.title, required this.onTap});
+
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Tile(
+    image: AspectRatio(
+      aspectRatio: 1,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.highlight, width: 2),
+          borderRadius: AppSizes.radius,
+        ),
+        child: const Icon(LucideIcons.plus, color: AppColors.muted),
+      ),
+    ),
+    title: title,
+    onTap: onTap,
+  );
+}
+
 class AlbumTile extends StatelessWidget {
   const AlbumTile(this.album, {super.key});
 
@@ -79,13 +102,18 @@ class AlbumTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cover = album.coverPath;
     return Tile(
       image: ClipRRect(
         borderRadius: AppSizes.radius,
-        child: cover == null
-            ? const Icon(LucideIcons.disc3, size: 96)
-            : Image.file(File(cover), cacheWidth: 400),
+        child: AspectRatio(
+          aspectRatio: 1,
+          child: Cover.file(
+            album.coverPath,
+            cacheWidth: 400,
+            title: album.title,
+            artist: album.artist,
+          ),
+        ),
       ),
       title: album.title,
       subtitle: album.artist,

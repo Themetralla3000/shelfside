@@ -1,10 +1,8 @@
-import 'dart:io';
-
 import 'package:flutter/widgets.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../domain/album.dart';
 import '../service/player-service.dart';
+import 'cover.dart';
 import 'disc.dart';
 import 'kit/pressable.dart';
 import 'kit/theme.dart';
@@ -40,7 +38,6 @@ class DiscCaseState extends State<DiscCase> {
   @override
   Widget build(BuildContext context) {
     final album = widget.album;
-    final cover = album.coverPath;
     return Pressable.builder(
       label: 'Play',
       onPressed: () => PlayerService.instance.playTracks(album.tracks),
@@ -85,9 +82,12 @@ class DiscCaseState extends State<DiscCase> {
                   ),
                 ],
               ),
-              child: cover == null
-                  ? const Icon(LucideIcons.disc3, size: 96)
-                  : Image.file(File(cover), cacheWidth: 480, fit: .cover),
+              child: Cover.file(
+                album.coverPath,
+                cacheWidth: 480,
+                title: album.title,
+                artist: album.artist,
+              ),
             ),
           ],
         ),
