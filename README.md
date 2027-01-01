@@ -1,17 +1,87 @@
-# audio
+# CD Player
 
-A new Flutter project.
+A music player that treats albums like the objects they were. It plays the
+files you already have, and each album keeps its cover, its back, its booklet
+and a disc that spins while it plays.
 
-## Getting Started
+![The library, with an album playing](site/public/img/home.webp)
 
-This project is a starting point for a Flutter application.
+| Album | Player | Editor |
+| --- | --- | --- |
+| ![An album and its disc](site/public/img/album.webp) | ![The full player](site/public/img/player-1.webp) | ![Editing an album](site/public/img/edit.webp) |
 
-A few resources to get you started if this is your first Flutter project:
+*The albums in the pictures are invented.*
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Features
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- Reads a folder of music: FLAC, MP3, M4A, Ogg, Opus, WAV, AIFF and APE
+- Turns an album over to see its back, and leafs through the scanned booklet
+- Adds albums with the details and artwork from MusicBrainz and the Cover Art
+  Archive, and cuts the disc out of its scan
+- Three styles for the full player: the disc, the open case or a still cover
+- Playlists saved as `.m3u8`, a queue you can reorder, and a radio button that
+  shuffles everything
+- Controls from the system and media keys
+- Remembers the queue and the position between starts
+
+## Install
+
+Download it from the [latest release](../../releases/latest):
+
+- **Linux**: extract the archive and run `audio`. It needs GTK 3 and libmpv.
+- **Windows**: extract the archive and run `audio.exe`. The app is not signed,
+  so Windows warns about it the first time.
+- **Android**: install the APK. It asks for access to all files, because it
+  reads the covers and saves the playlists next to the music. SD cards are not
+  supported yet.
+
+## The library
+
+Any layout of folders works, and one folder per album is best:
+
+```
+Music/
+  Artist - Album (1999)/
+    01 - Track.flac
+    cover.jpg
+    back.jpg
+    disc.webp            the disc, cut out with a transparent background
+    scans/01-Booklet.jpg
+    album.json           written by the editor
+  playlists/
+```
+
+Only the tracks are required. The player never changes the audio files: what
+you edit goes to `album.json`.
+
+## Build
+
+It needs Flutter 3.50 or newer.
+
+```
+flutter pub get
+flutter run -d linux
+```
+
+On Linux install `clang`, `cmake`, `ninja`, `pkg-config` and the development
+packages of GTK 3 and libmpv. Android needs JDK 17 and its SDK.
+
+Pushing a tag like `v1.0.0` builds every version into a draft release.
+
+## The code
+
+| Folder | What it has |
+| --- | --- |
+| `lib/src/domain` | Tracks, albums, playlists and releases |
+| `lib/src/application` | Scanning the library, finding releases, writing albums |
+| `lib/src/service` | The player, the session, the library and the system controls |
+| `lib/src/ui` | The pages, over a small set of own widgets in `ui/kit` |
+| `site` | The website |
+
+The sound comes from [media_kit](https://github.com/media-kit/media-kit) and
+libmpv. The interface uses no Material widgets.
+
+## License
+
+[GPL-3.0](LICENSE). The Archivo font has its own
+[license](assets/fonts/OFL.txt).
