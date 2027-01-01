@@ -19,7 +19,7 @@ class HistoryService extends ChangeNotifier {
   late String _root;
   List<Album> _albums = const [];
   final _plays = <String, int>{}; // By track path
-  final _lastPlayed = <String, DateTime>{}; // By album path
+  final _lastPlayed = <String, DateTime>{}; // By track path
 
   Track? _track;
   Duration _position = Duration.zero, _heard = Duration.zero;
@@ -41,7 +41,9 @@ class HistoryService extends ChangeNotifier {
   // Not played in the last month, starting with the never played ones
   List<Album> get forgotten {
     final limit = DateTime.now().subtract(const Duration(days: 30));
-    DateTime last(Album a) => _lastPlayed[a.path] ?? DateTime(0);
+    DateTime last(Album a) => a.tracks
+        .map((t) => _lastPlayed[t.path] ?? DateTime(0))
+        .reduce((a, b) => a.isAfter(b) ? a : b);
     return _albums.where((a) => last(a).isBefore(limit)).toList()
       ..sort((a, b) => last(a).compareTo(last(b)));
   }
@@ -63,7 +65,7 @@ class HistoryService extends ChangeNotifier {
 
   void _add(DateTime time, String path) {
     _plays.update(path, (n) => n + 1, ifAbsent: () => 1);
-    _lastPlayed[p.dirname(path)] = time;
+    _lastPlayed[path] = time;
   }
 
   // Counts a play after hearing half of the track, or 4 minutes

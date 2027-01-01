@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:path/path.dart' as p;
 
 import '../domain/album.dart';
 import '../service/library-service.dart';
@@ -29,7 +28,7 @@ class BarDisc extends StatelessWidget {
         if (track == null) return const SizedBox.shrink();
         final album = LibraryService.instance.albumOf(track);
         return _Arrival(
-          key: ValueKey(p.dirname(track.path)),
+          key: ValueKey(album?.path),
           album: album,
           child: DecoratedBox(
             decoration: const BoxDecoration(

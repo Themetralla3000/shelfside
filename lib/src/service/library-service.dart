@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/album.dart';
@@ -19,10 +20,10 @@ class LibraryService extends ChangeNotifier {
 
   static const _folderKey = 'libraryFolder', _sortKey = 'albumSort';
 
-  final _scanner = LibraryScanner();
   final _prefs = SharedPreferencesAsync();
   String? _root;
   List<Album> _albums = [];
+  Map<String, Album> _byTrack = {}; // By track path
   AlbumSort _sort = .artist;
 
   bool get hasFolder => _root != null;
@@ -49,11 +50,17 @@ class LibraryService extends ChangeNotifier {
   // Loads albums and playlists. False if the folder cannot be read
   Future<bool> _open(String root) async {
     try {
-      final albums = await _scanner.scan(root)
-        ..sort(_compare);
+      final cache = await getApplicationCacheDirectory();
+      final albums =
+          await LibraryScanner(p.join(cache.path, 'covers')).scan(root)
+            ..sort(_compare);
       PlaylistService.instance.load(root, albums);
       HistoryService.instance.load(root, albums);
       _albums = albums;
+      _byTrack = {
+        for (final a in albums)
+          for (final t in a.tracks) t.path: a,
+      };
     } on FileSystemException catch (e) {
       debugPrint('Cannot load the library: $e');
       return false;
@@ -64,8 +71,7 @@ class LibraryService extends ChangeNotifier {
   }
 
   // Null if the track is not from this library
-  Album? albumOf(Track track) =>
-      albums.where((a) => a.path == p.dirname(track.path)).firstOrNull;
+  Album? albumOf(Track track) => _byTrack[track.path];
 
   Future<void> setSort(AlbumSort sort) {
     _sort = sort;
