@@ -12,7 +12,9 @@ import 'navigation.dart';
 
 // The playing disc, which overhangs the player bar and grows in the full view
 class BarDisc extends StatelessWidget {
-  const BarDisc({super.key});
+  const BarDisc({super.key, this.hidden = false});
+
+  final bool hidden; // Doesn't spin, as every turn redraws the window
 
   static const left = 20.0, bottom = 8.0;
 
@@ -51,7 +53,7 @@ class BarDisc extends StatelessWidget {
                   builder: (context, snapshot) => Disc(
                     imagePath: track.discPath,
                     size: AppSizes.barDisc,
-                    spinning: snapshot.data!,
+                    spinning: snapshot.data! && !hidden,
                   ),
                 ),
               ),

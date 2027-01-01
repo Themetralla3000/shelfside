@@ -63,6 +63,7 @@ class _PlayerLayerState extends State<PlayerLayer> {
         builder: (context, _) {
           final open = playerOpen.value, style = _style.value;
           final layout = PlayerLayout(window, style);
+          final hidden = open && style == .cover;
           return Stack(
             children: [
               // Apart from the view, so the page below doesn't show through when
@@ -109,11 +110,11 @@ class _PlayerLayerState extends State<PlayerLayer> {
                   child: FittedBox(child: child),
                 ),
                 child: IgnorePointer(
-                  ignoring: open && style == .cover,
+                  ignoring: hidden,
                   child: AnimatedOpacity(
-                    opacity: open && style == .cover ? 0 : 1,
+                    opacity: hidden ? 0 : 1,
                     duration: Duration(milliseconds: still ? 0 : 400),
-                    child: const BarDisc(),
+                    child: BarDisc(hidden: hidden),
                   ),
                 ),
               ),
