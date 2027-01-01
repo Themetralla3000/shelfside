@@ -72,13 +72,24 @@ class AlbumPage extends StatelessWidget {
                     details: [album.artist, ?album.year],
                     tracks: album.tracks,
                     // The edit is saved in the folder, so it must have its own
-                    action: Directory(album.path).existsSync()
-                        ? AppButton(
-                            icon: LucideIcons.pencil,
-                            label: 'Edit',
+                    actions: [
+                      if (Directory(album.path).existsSync()) ...[
+                        AppButton(
+                          icon: LucideIcons.pencil,
+                          label: 'Edit',
+                          onPressed: () => editAlbum(context, album),
+                        ),
+                        // The same page, which looks for it when it opens
+                        if (album.coverPath == null ||
+                            album.booklet.isEmpty ||
+                            album.tracks.first.discPath == null)
+                          AppButton(
+                            icon: LucideIcons.imageDown,
+                            label: 'Find artwork',
                             onPressed: () => editAlbum(context, album),
-                          )
-                        : null,
+                          ),
+                      ],
+                    ],
                   ),
                   for (final (i, track) in album.tracks.indexed)
                     TrackRow(

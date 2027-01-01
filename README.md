@@ -57,9 +57,9 @@ don't have the pictures, it downloads them.
 
 ## Artwork
 
-Press **Add album**, or **Edit** on an album you already have. The app looks for
-it on [MusicBrainz](https://musicbrainz.org) and shows the editions it finds,
-with the pictures each one has in the [Cover Art Archive](https://coverartarchive.org).
+Press **Add album**, or **Find artwork** on an album that has something missing.
+The app looks for it on [MusicBrainz](https://musicbrainz.org) and shows the
+editions it finds, with the pictures each one has in the [Cover Art Archive](https://coverartarchive.org).
 Choose yours and it downloads the cover, the back and the booklet, and cuts the
 disc out of its photo so it can spin.
 

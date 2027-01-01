@@ -15,13 +15,13 @@ class PageHeading extends StatelessWidget {
     required this.title,
     this.details = const [],
     required this.tracks,
-    this.action,
+    this.actions = const [],
   });
 
   final String title;
   final List<Object> details; // Shown before the number of tracks
   final List<Track> tracks;
-  final Widget? action;
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +66,7 @@ class PageHeading extends StatelessWidget {
                     ? null
                     : () => player.playTracks(tracks, shuffle: true),
               ),
-              ?action,
+              ...actions,
             ],
           ),
         ],

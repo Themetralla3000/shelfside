@@ -81,11 +81,13 @@ class PlaylistPage extends StatelessWidget {
                       child: PageHeading(
                         title: playlist.name,
                         tracks: tracks,
-                        action: AppButton(
-                          icon: LucideIcons.trash2,
-                          label: 'Delete',
-                          onPressed: () => _delete(context),
-                        ),
+                        actions: [
+                          AppButton(
+                            icon: LucideIcons.trash2,
+                            label: 'Delete',
+                            onPressed: () => _delete(context),
+                          ),
+                        ],
                       ),
                     ),
                   ),
