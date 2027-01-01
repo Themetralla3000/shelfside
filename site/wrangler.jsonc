@@ -1,0 +1,8 @@
+// Serves public/ as a Cloudflare Worker: npx wrangler deploy
+{
+  "name": "cd-player",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+  // Own domain:
+  // "routes": [{ "pattern": "player.example.com", "custom_domain": true }]
+}
