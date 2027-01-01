@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -41,7 +42,8 @@ class _PlayerLayerState extends State<PlayerLayer> {
   void _wake() {
     if (_quiet) setState(() => _quiet = false);
     _timer?.cancel();
-    if (!playerOpen.value) return;
+    // Without a mouse nothing would show that they are still there
+    if (!playerOpen.value || Platform.isAndroid) return;
     _timer = Timer(
       const Duration(seconds: 4),
       () => setState(() => _quiet = true),
