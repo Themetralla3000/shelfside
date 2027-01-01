@@ -20,6 +20,8 @@ jobs:
           - { target: windows, os: windows-latest }
           - { target: android, os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
+    env:
+      KEYSTORE: ${{ matrix.target == 'android' && secrets.ANDROID_KEYSTORE || '' }}
     defaults:
       run:
         shell: bash
@@ -39,6 +41,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libmpv-dev
+      # Without the same key every time, Android refuses to update the app
+      - name: Android key
+        if: matrix.target == 'android' && env.KEYSTORE != ''
+        run: |
+          echo "$KEYSTORE" | base64 -d > android/release.jks
+          printf 'storeFile=release.jks\nkeyAlias=release\npassword=%s\n' "$PASSWORD" > android/key.properties
+        env:
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       - name: Build
         run: |
           mkdir out
@@ -52,7 +62,7 @@ jobs:
               (cd build/windows/x64/runner/Release && 7z a "$GITHUB_WORKSPACE/out/windows-x64.zip" .)
               ;;
             android)
-              flutter build apk --release
+              flutter build apk --release --target-platform android-arm,android-arm64
               cp build/app/outputs/flutter-apk/app-release.apk out/android.apk
               ;;
           esac
