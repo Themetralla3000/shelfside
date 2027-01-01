@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:audio_service/audio_service.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 
 import '../domain/track.dart';
@@ -14,6 +17,7 @@ class MediaSessionService extends BaseAudioHandler {
         .map((p) => p.inSeconds)
         .distinct()
         .listen((_) => _setState());
+    if (Platform.isAndroid) _shareAudio();
   }
 
   static Future<void> init() async {
@@ -43,6 +47,27 @@ class MediaSessionService extends BaseAudioHandler {
   Future<void> skipToPrevious() => _player.previous();
   @override
   Future<void> seek(Duration position) => _player.seek(position);
+
+  // Pauses for calls, other players and unplugged headphones
+  Future<void> _shareAudio() async {
+    final session = await AudioSession.instance;
+    await session.configure(const AudioSessionConfiguration.music());
+    _player.playing.where((playing) => playing).listen((_) {
+      session.setActive(true);
+    });
+    session.becomingNoisyEventStream.listen((_) => pause());
+    var resume = false;
+    session.interruptionEventStream.listen((event) {
+      if (event.type == .duck) return; // The system lowers the volume
+      if (event.begin) {
+        // Another player, of type unknown, keeps the sound
+        resume = event.type == .pause && _player.isPlaying;
+        pause();
+      } else if (resume) {
+        play();
+      }
+    });
+  }
 
   void _setTrack(Track? track) {
     if (track == null) return;
