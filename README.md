@@ -1,8 +1,8 @@
 # Shelfside CD Player
 
-A music player that treats albums like the objects they were. It plays the
-files you already have, and each album keeps its cover, its back, its booklet
-and a disc that spins while it plays.
+A CD player for ripped CDs. It plays the music you have in folders and keeps
+the rest of the CD too: the cover, the back, the booklet and the disc, which
+spins while it plays.
 
 ![The library, with an album playing](site/public/img/home.webp)
 
@@ -10,7 +10,8 @@ and a disc that spins while it plays.
 | --- | --- | --- |
 | ![An album and its disc](site/public/img/album.webp) | ![The full player](site/public/img/player-1.webp) | ![Editing an album](site/public/img/edit.webp) |
 
-*The albums in the pictures are invented.*
+*The covers come from Wikimedia Commons, where they are listed as public domain.
+The discs are drawn for the pictures.*
 
 ## Features
 

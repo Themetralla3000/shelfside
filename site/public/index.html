@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CD Player</title>
-<meta name="description" content="A music player for people who still like owning albums. Plays the files you have, with the disc, the back cover and the booklet.">
-<meta property="og:title" content="CD Player">
-<meta property="og:description" content="A music player for people who still like owning albums.">
-<meta property="og:image" content="img/home.webp">
+<title>Shelfside CD Player</title>
+<meta name="description" content="A CD player for ripped CDs, for Linux, Windows and Android.">
+<meta property="og:title" content="Shelfside CD Player">
+<meta property="og:description" content="A CD player for ripped CDs, for Linux, Windows and Android.">
+<meta property="og:image" content="https://shelfside.arnauencina.com/img/home.webp">
 <meta name="theme-color" content="#17181a">
-<link rel="icon" href="img/disc-3.webp">
+<link rel="icon" href="icon.png">
 <style>
 @font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--bg:#17181a;--surface:#232427;--high:#34363a;--ink:#f2f2f0;--muted:#b4b5b8;--gap:max(5vw,16px)}
@@ -19,7 +19,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
 h1,h2{line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:clamp(36px,4.6vw,60px);font-weight:700}
+h1{font-size:clamp(46px,6.2vw,88px);font-weight:700}
 h2{font-size:clamp(28px,3.2vw,42px);font-weight:700}
 p{margin:0;max-width:60ch;color:var(--muted);text-wrap:pretty}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -27,7 +27,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 .hero{min-height:min(100svh,960px);display:grid;grid-template-rows:1fr auto}
 .top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,5vw,80px);align-items:center;padding:40px var(--gap) 96px;max-width:1500px;width:100%;margin:auto}
-.intro{display:grid;gap:22px}
+.intro{display:grid;gap:20px}
+.lead{font-size:clamp(20px,1.9vw,26px);color:var(--ink);line-height:1.3}
 .get{display:flex;flex-wrap:wrap;gap:10px}
 .get a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:2px;background:var(--high);text-decoration:none;font-weight:600}
 .get a:hover{background:#43464b}
@@ -87,20 +88,21 @@ footer nav a{min-height:44px;display:flex;align-items:center}
 <header class="hero" id="player">
   <div class="top">
     <div class="intro">
-      <h1>Your albums, back on the shelf</h1>
-      <p>CD Player plays the music files you own and treats each album like the object it was: a cover, a booklet, and a disc that spins while it plays.</p>
+      <h1>Shelfside</h1>
+      <p class="lead">A CD player for ripped CDs.</p>
+      <p>I started ripping my collection and ended up with a bunch of folders. So I made a player that keeps the rest of the CD too: the cover, the booklet and the disc, which spins while it plays.</p>
       <div class="get">
         <a href="https://github.com/Themetralla3000/cd-audio-streaming-project/releases/latest/download/linux-x64.tar.gz">Linux</a>
         <a href="https://github.com/Themetralla3000/cd-audio-streaming-project/releases/latest/download/windows-x64.zip">Windows</a>
         <a href="https://github.com/Themetralla3000/cd-audio-streaming-project/releases/latest/download/android.apk">Android</a>
       </div>
-      <p>Free and open source. Pick an album to see its disc; this page has no sound.</p>
+      <p>It's free and the code is on GitHub. Click on a cover to try it (no sound here, sorry).</p>
     </div>
     <div class="shelf" id="shelf"></div>
   </div>
   <div class="bar">
     <div class="disc" id="slot"><img class="spin" id="disc" src="img/disc-0.webp" width="600" height="600" alt=""></div>
-    <div class="now" aria-live="polite"><b id="title">Low Season</b><span id="artist">Marble Tides</span></div>
+    <div class="now" aria-live="polite"><b id="title">In Colour</b><span id="artist">Jamie xx</span></div>
     <button class="play" id="play" aria-label="Spin or stop the disc"><svg viewBox="0 0 20 20"><path class="i-play" d="M5 2l13 8-13 8z"/><path class="i-pause" d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
   </div>
 </header>
@@ -108,16 +110,16 @@ footer nav a{min-height:44px;display:flex;align-items:center}
 <main>
 <section class="split">
   <div class="say">
-    <h2>Turn it over</h2>
-    <p>Press play on an album and its disc slides out of the case. Flip to the back cover, or open the booklet and leaf through the scans page by page.</p>
+    <h2>Covers, backs and booklets</h2>
+    <p>Every album has its own page. If you have the scans, you can look at the back and go through the booklet.</p>
   </div>
-  <img class="shot" src="img/album.webp" width="1400" height="875" loading="lazy" alt="An album page with its disc sliding out of the case, and the track list below">
+  <img class="shot" src="img/album.webp" width="1400" height="875" loading="lazy" alt="The page of an album, with its disc half out of the case">
 </section>
 
 <section>
   <div class="say">
-    <h2>Three ways to watch a record play</h2>
-    <p>The full player can show the big disc, the open case, or only the cover when you want nothing moving.</p>
+    <h2>Full screen</h2>
+    <p>You can have the disc, the open case, or just the cover if all that spinning gets on your nerves.</p>
   </div>
   <div class="three">
     <figure><img class="shot" src="img/player-1.webp" width="1000" height="625" loading="lazy" alt="The full player with a large disc"><figcaption>Disc</figcaption></figure>
@@ -128,39 +130,40 @@ footer nav a{min-height:44px;display:flex;align-items:center}
 
 <section class="split">
   <div class="say">
-    <h2>Add an album, get its artwork</h2>
-    <p>Choose a folder of music. The player looks the release up on MusicBrainz, fetches the cover, the back and the booklet, and cuts the disc out of its scan. Wrong edition? Pick another, or use your own images.</p>
+    <h2>Adding albums</h2>
+    <p>Choose a folder and it looks for the album on MusicBrainz. If somebody has scanned that CD, it downloads the cover, the back, the booklet and the disc. You can choose which edition you have, or add your own images.</p>
   </div>
   <img class="shot" src="img/edit.webp" width="1400" height="875" loading="lazy" alt="The page to edit an album, with its details and artwork">
 </section>
 
 <section>
   <div class="say">
-    <h2>The same shelf on your phone</h2>
+    <h2>Also on Android</h2>
+    <p>The same app, just narrower. It keeps playing in the background and pauses if someone calls you.</p>
   </div>
   <div class="phones">
-    <img class="shot" src="img/phone-1.webp" width="540" height="1113" loading="lazy" alt="The library on a phone">
-    <img class="shot" src="img/phone-2.webp" width="540" height="1113" loading="lazy" alt="An album on a phone">
-    <img class="shot" src="img/phone-3.webp" width="540" height="1113" loading="lazy" alt="The player on a phone">
-    <img class="shot" src="img/phone-4.webp" width="540" height="1113" loading="lazy" alt="The queue on a phone">
+    <img class="shot" src="img/phone-1.webp" width="540" height="1080" loading="lazy" alt="The library on a phone">
+    <img class="shot" src="img/phone-2.webp" width="540" height="1080" loading="lazy" alt="An album on a phone">
+    <img class="shot" src="img/phone-3.webp" width="540" height="1080" loading="lazy" alt="The player on a phone">
+    <img class="shot" src="img/phone-4.webp" width="540" height="1080" loading="lazy" alt="The queue on a phone">
   </div>
 </section>
 
 <section>
-  <div class="say"><h2>It stays out of your files</h2></div>
+  <div class="say"><h2>Other things it does</h2></div>
   <dl class="facts">
-    <div><dt>Just folders</dt><dd>Point it at the music you already have. No account and no server.</dd></div>
-    <div><dt>Most formats</dt><dd>FLAC, MP3, M4A, Ogg, Opus, WAV, AIFF and APE, with multi-disc albums joined into one.</dd></div>
-    <div><dt>Audio is never touched</dt><dd>Edits are saved in a small file next to the album. Your tracks and their tags stay as they were.</dd></div>
-    <div><dt>Plain playlists</dt><dd>Playlists are .m3u8 files inside your library, so any other player can read them.</dd></div>
-    <div><dt>Radio</dt><dd>One button shuffles your whole collection and starts playing.</dd></div>
-    <div><dt>Picks up where you left</dt><dd>The queue, the track and the second you were at are there when you open it again.</dd></div>
+    <div><dt>Plays most formats</dt><dd>FLAC, MP3, M4A, Ogg, Opus, WAV, AIFF and APE. Albums with two or more discs show up as one.</dd></div>
+    <div><dt>Leaves your music alone</dt><dd>What you edit goes in an album.json next to the tracks. The audio files are never changed.</dd></div>
+    <div><dt>Normal playlists</dt><dd>They are .m3u8 files, so other players can open them.</dd></div>
+    <div><dt>Radio</dt><dd>A button that shuffles everything you have.</dd></div>
+    <div><dt>Remembers where you were</dt><dd>Close it in the middle of a song and it opens at the same second.</dd></div>
+    <div><dt>No account</dt><dd>It only goes online to look for albums when you add or edit one.</dd></div>
   </dl>
 </section>
 </main>
 
 <footer>
-  <p>The albums on this page are invented, and so are their bands.</p>
+  <p>The covers come from Wikimedia Commons, where they are listed as public domain. I drew the discs for these pictures, they are not the real ones. Shelfside has nothing to do with the bands.</p>
   <nav>
     <a href="https://github.com/Themetralla3000/cd-audio-streaming-project">Source code</a>
     <a href="https://arnauencina.com">arnauencina.com</a>
@@ -169,7 +172,7 @@ footer nav a{min-height:44px;display:flex;align-items:center}
 
 <script>
 {
-const albums = [['Low Season','Marble Tides'],['Última parada','Els Fanals'],['Orbit Diaries','Paper Satellites'],['Taller','Kilo Ferro'],['Harbour Lights','Night Ferry Club'],['Static Garden','Velvet Antenna'],['Nord','Tramuntana'],['Slow Fireworks','Glass Parade']];
+const albums = [['In Colour','Jamie xx'],['Franz Ferdinand','Franz Ferdinand'],['Brat','Charli xcx'],['Back in Black','AC/DC'],['The Beatles','The Beatles'],['True Stories','Talking Heads'],['Renegades','Rage Against the Machine'],['90125','Yes']];
 const $ = id => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 let current = 0;
